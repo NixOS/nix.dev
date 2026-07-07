@@ -84,6 +84,21 @@ Run the development server with the manuals:
 nix-shell --arg withManuals true --run devmode
 ```
 
+## Building the PDF
+
+By default, nix.dev is built without the PDF rendering, as that takes too long for quick iteration on the contents.
+To enable building the PDF:
+
+```shell-session
+$ nix-build -A build --arg withPDF true
+```
+
+Or for interactive development:
+
+```shell-session
+$ nix-shell --arg withPDF true --run devmode
+```
+
 ## Update the Reference Manuals
 
 Run these commands to add the current Nix and Nixpkgs releases to nix.dev:

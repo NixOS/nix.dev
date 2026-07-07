@@ -7,6 +7,7 @@
     inherit system;
   },
   withManuals ? false, # building the manuals is expensive
+  withPDF ? false, # building the PDF is expensive
   inNixShell ? false # Provided by direnv-nix; Ignored for now.
 }:
 let
@@ -51,7 +52,7 @@ let
       ''
         cp -f ${substitutedNixManualReference} source/reference/nix-manual.md
         make html
-        make latexpdf
+        ${lib.optionalString withPDF "make latexpdf"}
       '';
     installPhase =
       let
@@ -78,7 +79,7 @@ let
       ''
         mkdir -p $out/manual/nix
         cp -R build/html/* $out/
-        cp build/latex/nix-dev.pdf $out/
+        ${lib.optionalString withPDF "cp build/latex/nix-dev.pdf $out/"}
         cp netlify.toml $out/
       ''
       + lib.optionalString withManuals ''
@@ -93,7 +94,7 @@ let
     in
 
     pkgs.devmode.override {
-      buildArgs = "-A build --show-trace --arg withManuals ${boolean withManuals}";
+      buildArgs = "-A build --show-trace --arg withManuals ${boolean withManuals} --arg withPDF ${boolean withPDF}";
       open = "/index.html";
     };
   update-nix-releases = pkgs.callPackage ./nix/update-nix-releases.nix { };
