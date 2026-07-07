@@ -37,7 +37,7 @@ jobs:
 
     - name: Build
       run: |
-        nix-build -A build --arg withManuals true
+        nix-build -A build --arg withManuals true --arg withPDF true
 
         # The netlify action doesn't follow symlinks properly.
         mkdir ./dist
