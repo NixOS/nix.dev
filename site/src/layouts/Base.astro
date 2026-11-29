@@ -12,6 +12,7 @@ const { title, description, sidebar = true } = Astro.props;
     class="flex flex-col min-h-dvh font-sans
     bg-grey-01 text-grey-79 dark:bg-grey-87 dark:text-grey-08"
   >
+    <slot name="nav" />
     <div
       class="px-4 flex-grow gap-x-4
         md:grid md:grid-cols-[2fr_5fr] md:grid-rows-[1fr_auto] lg:grid-cols-page"

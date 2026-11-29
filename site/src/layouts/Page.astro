@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import MobileNav from "../components/MobileNav.astro";
 import Search from "../components/Search.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
@@ -19,6 +20,13 @@ const {
 ---
 
 <Base title={title} description={description} sidebar={sidebar}>
+  <MobileNav
+    slot="nav"
+    title={title}
+    crumbs={crumbs ?? []}
+    headings={toc ? headings : []}
+    search={!searchPage}
+  />
   <main
     id="main-content"
     class="max-w-measure mx-auto"

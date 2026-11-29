@@ -1,0 +1,100 @@
+---
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import LayoutGrid from "@lucide/astro/icons/layout-grid";
+import { asCollection, leaves, type TreeNode } from "../lib/nixpkgs-doc";
+import { contains } from "../lib/navigation";
+
+interface Props {
+  nodes: TreeNode[];
+  current: string;
+  depth?: number;
+}
+
+const { nodes, current, depth = 0 } = Astro.props;
+
+/** Each level indents the rows by 1rem more. */
+const indent = `padding-left: ${depth + 1}rem`;
+
+/** The classes of a row, marked when it is or holds the current page. */
+const row = (marked: boolean) => [
+  "flex min-h-12 items-center justify-between gap-3 pr-4",
+  marked &&
+    "bg-grey-05 font-semibold text-blue-15 dark:bg-grey-78 dark:text-blue-65",
+];
+
+const aside = "shrink-0 text-grey-51 dark:text-grey-39";
+---
+
+<ul>
+  {
+    nodes.map((node) => {
+      const collection = asCollection(node);
+      if (collection) {
+        const { group, index } = collection;
+        return (
+          <li>
+            <a
+              href={index.href}
+              aria-current={index.href === current ? "page" : undefined}
+              class:list={row(contains(group.children, current))}
+              style={indent}
+            >
+              <span>{group.label}</span>
+              <span
+                class:list={[
+                  aside,
+                  "flex items-center gap-2.5 text-[0.8125rem] font-normal",
+                ]}
+              >
+                {leaves(collection.entries).length}
+                <LayoutGrid size={18} aria-hidden="true" />
+              </span>
+            </a>
+          </li>
+        );
+      }
+      if ("children" in node) {
+        return (
+          <li>
+            <details open={contains(node.children, current)}>
+              <summary
+                class:list={[
+                  row(false),
+                  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+                ]}
+                style={indent}
+              >
+                <span>{node.label}</span>
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  class:list={[
+                    aside,
+                    "transition-transform [details[open]>summary>&]:rotate-90",
+                  ]}
+                />
+              </summary>
+              <Astro.self
+                nodes={node.children}
+                current={current}
+                depth={depth + 1}
+              />
+            </details>
+          </li>
+        );
+      }
+      return (
+        <li>
+          <a
+            href={node.href}
+            aria-current={node.href === current ? "page" : undefined}
+            class:list={row(node.href === current)}
+            style={indent}
+          >
+            {node.title}
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

@@ -14,7 +14,7 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
   id="breadcrumbs"
   aria-label="Breadcrumb"
   data-pagefind-ignore="all"
-  class="sticky top-0 z-10 flex h-14 items-center gap-x-1.5 overflow-hidden
+  class="sticky top-0 z-10 hidden h-14 items-center gap-x-1.5 overflow-hidden md:flex
     bg-grey-01 text-sm whitespace-nowrap text-grey-62
     dark:bg-grey-87 dark:text-grey-28"
 >
@@ -55,8 +55,11 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
 </nav>
 
 <style>
-  :global(html:has(#breadcrumbs)) {
-    scroll-padding-top: 3.5rem;
+  /* Below md, the mobile bar replaces the breadcrumbs. */
+  @media (width >= 48rem) {
+    :global(html:has(#breadcrumbs)) {
+      scroll-padding-top: 3.5rem;
+    }
   }
 </style>
 
