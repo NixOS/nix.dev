@@ -1,13 +1,18 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import CornerDownLeft from "@lucide/astro/icons/corner-down-left";
+import SearchIcon from "@lucide/astro/icons/search";
 
 interface Props {
   class?: string;
+  /** The field of the search page: no dropdown. */
   page?: boolean;
+  /** Fills its container: the results show below the field, not in a popup. */
+  overlay?: boolean;
   id?: string;
 }
 
-const { page = false, id = "search-field" } = Astro.props;
+const { page = false, overlay = false, id = "search-field" } = Astro.props;
 const listId = `${id}-list`;
 
 const field = [
@@ -42,54 +47,111 @@ const input: HTMLAttributes<"input"> = page
 ---
 
 <div
-  class:list={[Astro.props.class, "relative"]}
-  data-search-dropdown={page ? undefined : ""}
+  class:list={[Astro.props.class, overlay ? "flex flex-col" : "relative"]}
+  data-search-dropdown={page ? undefined : overlay ? "overlay" : ""}
 >
-  <label for={id} class="sr-only">Search the docs</label>
-  <input
-    id={id}
-    type="search"
-    autocomplete="off"
-    spellcheck="false"
-    placeholder="Search the docs"
-    data-search-field
-    class:list={[field, "peer"]}
-    {...input}
-  />
-  <span
-    hidden
-    aria-hidden="true"
-    data-search-keys
-    class="pointer-events-none invisible absolute top-1/2 right-2 -translate-y-1/2 text-[0.9375rem] leading-none whitespace-nowrap peer-[:placeholder-shown:not(:focus)]:visible"
-  >
-    <kbd data-modifier class:list={key}>Ctrl</kbd><span
-      class="mx-[0.2em] text-[0.8em] text-grey-57 dark:text-grey-28">+</span
-    ><kbd class:list={key}>K</kbd>
-  </span>
+  {
+    overlay ? (
+      <div class="flex h-13 shrink-0 items-center gap-2 px-4">
+        <label class="flex h-10 min-w-0 flex-1 items-center gap-2 bg-grey-05 px-3 text-grey-51 focus-within:outline-2 focus-within:outline-blue-15 dark:bg-grey-78 dark:text-grey-39 dark:focus-within:outline-blue-65">
+          <SearchIcon size={18} aria-hidden="true" class="shrink-0" />
+          <span class="sr-only">Search the docs</span>
+          {/* 16px text: iOS zooms into a field with smaller text. */}
+          <input
+            id={id}
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            placeholder="Search the docs"
+            data-search-field
+            class="min-w-0 flex-1 bg-transparent text-base text-grey-79 outline-none placeholder:text-grey-51 dark:text-grey-08 dark:placeholder:text-grey-39"
+            {...input}
+          />
+        </label>
+        <slot />
+      </div>
+    ) : (
+      <>
+        <label for={id} class="sr-only">
+          Search the docs
+        </label>
+        <input
+          id={id}
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search the docs"
+          data-search-field
+          class:list={[field, "peer"]}
+          {...input}
+        />
+        <span
+          hidden
+          aria-hidden="true"
+          data-search-keys
+          class="pointer-events-none invisible absolute top-1/2 right-2 -translate-y-1/2 text-[0.9375rem] leading-none whitespace-nowrap peer-[:placeholder-shown:not(:focus)]:visible"
+        >
+          <>
+            <kbd data-modifier class:list={key}>
+              Ctrl
+            </kbd>
+            <span class="mx-[0.2em] text-[0.8em] text-grey-57 dark:text-grey-28">
+              +
+            </span>
+            <kbd class:list={key}>K</kbd>
+          </>
+        </span>
+      </>
+    )
+  }
   {
     !page && (
       <div
         hidden
         data-popup
-        class="absolute top-full right-0 z-20 mt-1 flex max-h-[calc(100dvh-5rem)] w-[max(100%,28.75rem)] max-w-[calc(100vw-2rem)] flex-col border border-grey-22 bg-grey-01 dark:border-grey-64 dark:bg-grey-87"
+        class:list={
+          overlay
+            ? "flex min-h-0 flex-1 flex-col"
+            : "absolute top-full right-0 z-20 mt-1 flex max-h-[calc(100dvh-5rem)] w-[max(100%,28.75rem)] max-w-[calc(100vw-2rem)] flex-col border border-grey-22 bg-grey-01 dark:border-grey-64 dark:bg-grey-87"
+        }
       >
-        <div
-          hidden
-          data-summary
-          class="flex shrink-0 items-baseline justify-between gap-4 px-3.5 pt-2.5 pb-1 text-sm"
-        >
-          <span data-count class="text-grey-57 dark:text-grey-28" />
+        {overlay ? (
           <a
+            hidden
+            data-summary
             data-all
-            class="text-blue-15 underline-offset-3 hover:text-blue-05 hover:underline dark:text-blue-65 dark:hover:text-blue-80"
+            class="flex min-h-12 shrink-0 items-center justify-between gap-4 bg-grey-05 px-4 text-[0.9375rem] text-blue-15 dark:bg-grey-78 dark:text-blue-65"
           >
-            Refine search{" "}
-            <kbd aria-hidden="true" class:list={pageKey}>
-              ⏎
-            </kbd>
+            <span data-count />
+            <CornerDownLeft size={18} aria-hidden="true" class="shrink-0" />
           </a>
-        </div>
-        <div data-scroller class="min-h-0 overflow-y-auto overscroll-contain">
+        ) : (
+          <div
+            hidden
+            data-summary
+            class="flex shrink-0 items-baseline justify-between gap-4 px-3.5 pt-2.5 pb-1 text-sm"
+          >
+            <span data-count class="text-grey-57 dark:text-grey-28" />
+            <a
+              data-all
+              class="text-blue-15 underline-offset-3 hover:text-blue-05 hover:underline dark:text-blue-65 dark:hover:text-blue-80"
+            >
+              Refine search{" "}
+              <kbd aria-hidden="true" class:list={pageKey}>
+                ⏎
+              </kbd>
+            </a>
+          </div>
+        )}
+        <div
+          data-scroller
+          class:list={[
+            "min-h-0 overflow-y-auto overscroll-contain",
+            overlay &&
+              "[&>p]:px-4 [&>[role=listbox]>a]:px-4 [&>[role=listbox]>a]:py-3",
+          ]}
+        >
           <div id={listId} role="listbox" aria-label="Search results" />
           <div data-sentinel aria-hidden="true" />
           <p
@@ -129,7 +191,8 @@ const input: HTMLAttributes<"input"> = page
   for (const field of fields) {
     field.setAttribute("aria-keyshortcuts", mac ? "Meta+K" : "Control+K");
     const keys =
-      field.parentElement!.querySelector<HTMLElement>("[data-search-keys]")!;
+      field.parentElement!.querySelector<HTMLElement>("[data-search-keys]");
+    if (!keys) continue;
     if (mac) keys.querySelector("[data-modifier]")!.textContent = "⌘";
     keys.hidden = false;
   }
@@ -196,6 +259,9 @@ const input: HTMLAttributes<"input"> = page
     const summary = root.querySelector<HTMLElement>("[data-summary]")!;
     const count = root.querySelector<HTMLElement>("[data-count]")!;
     const all = root.querySelector<HTMLAnchorElement>("[data-all]")!;
+    // The overlay shows the results whenever the field has a term, also
+    // while the field has no focus, for example after the keyboard closes.
+    const overlay = root.dataset.searchDropdown === "overlay";
 
     const optionAt = (hit: Hit, index: number) =>
       option(hit, `${list.id}-option-${index}`);
@@ -269,10 +335,13 @@ const input: HTMLAttributes<"input"> = page
       message.hidden = total !== 0;
       message.textContent = `No results for ${quoted(value)}`;
       summary.hidden = total === 0;
-      count.textContent = `${total} ${total === 1 ? "result" : "results"}`;
+      const noun = total === 1 ? "result" : "results";
+      count.textContent = overlay
+        ? `See all ${total} ${noun} for ${quoted(value)}`
+        : `${total} ${noun}`;
       all.href = searchPageUrl(value);
       shown = value;
-      open(document.activeElement === field);
+      open(overlay || document.activeElement === field);
     };
 
     const { now, debounced } = latest(async (isLatest, value: string) => {
@@ -303,7 +372,7 @@ const input: HTMLAttributes<"input"> = page
       else now(term());
     });
 
-    field.addEventListener("blur", () => open(false));
+    if (!overlay) field.addEventListener("blur", () => open(false));
 
     // Keep the focus in the field when a row is clicked.
     popup.addEventListener("mousedown", (event) => event.preventDefault());
@@ -334,7 +403,7 @@ const input: HTMLAttributes<"input"> = page
         // A click follows the target of the row: results on other sites open in a new tab.
         if (row) row.click();
         else location.href = searchPageUrl(term());
-      } else if (event.key === "Escape" && !popup.hidden) {
+      } else if (event.key === "Escape" && !popup.hidden && !overlay) {
         event.preventDefault();
         select(-1);
         open(false);
