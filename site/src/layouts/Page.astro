@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Search from "../components/Search.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
@@ -8,6 +9,7 @@ const {
   title,
   description,
   headings = [],
+  crumbs,
   toc = true,
   sidebar = true,
   prose = true,
@@ -23,7 +25,11 @@ const {
     data-pagefind-body={category && ""}
     data-pagefind-filter={category && `category:${category}`}
   >
-    <slot name="breadcrumbs" />
+    {
+      crumbs && (
+        <Breadcrumbs crumbs={crumbs} title={title} headings={headings} />
+      )
+    }
     <slot name="heading">
       {
         title && (

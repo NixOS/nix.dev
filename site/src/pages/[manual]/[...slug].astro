@@ -3,7 +3,6 @@ import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
 
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Page from "../../layouts/Page.astro";
 import {
   asCollection,
@@ -51,17 +50,12 @@ const crumbs = (findTrail(tree, href) ?? []).flatMap((group) => {
 <Page
   title={page.data.title}
   headings={headings}
+  crumbs={[
+    { label: MANUALS[manual].label, href: `/${manual}/preface` },
+    ...crumbs,
+  ]}
   category={MANUALS[manual].label}
 >
-  <Breadcrumbs
-    slot="breadcrumbs"
-    crumbs={[
-      { label: MANUALS[manual].label, href: `/${manual}/preface` },
-      ...crumbs,
-    ]}
-    title={page.data.title}
-    headings={headings}
-  />
   <Content />
   {
     cards && (
