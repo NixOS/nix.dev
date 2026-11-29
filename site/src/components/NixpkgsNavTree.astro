@@ -2,6 +2,7 @@
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import LayoutGrid from "@lucide/astro/icons/layout-grid";
 import { asCollection, leaves, type TreeNode } from "../lib/nixpkgs-doc";
+import { contains } from "../lib/navigation";
 
 interface Props {
   nodes: TreeNode[];
@@ -13,21 +14,6 @@ interface Props {
 }
 
 const { nodes, current, parts = false, nested = false } = Astro.props;
-
-/**
- * Checks whether a link is on the path the reader is currently viewing
- */
-function related(href: string): boolean {
-  return (
-    href === current ||
-    current.startsWith(`${href}/`) ||
-    href.startsWith(`${current}/`)
-  );
-}
-
-function contains(nodes: TreeNode[]): boolean {
-  return leaves(nodes).some((leaf) => related(leaf.href));
-}
 
 /** The classes of a link, marked when it is or holds the current page. */
 function link(marked: boolean): (string | false)[] {
@@ -49,7 +35,7 @@ function link(marked: boolean): (string | false)[] {
       const collection = asCollection(node);
       if (collection) {
         const { group, index } = collection;
-        const marked = contains(group.children);
+        const marked = contains(group.children, current);
         return (
           <li>
             <a
@@ -82,7 +68,7 @@ function link(marked: boolean): (string | false)[] {
       if ("children" in node) {
         return (
           <li>
-            <details open={contains(node.children)}>
+            <details open={contains(node.children, current)}>
               <summary
                 class:list={[
                   link(false),
