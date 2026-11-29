@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { page = false, id = "search-field" } = Astro.props;
+const listId = `${id}-list`;
 
 const field = [
   "h-9 w-full bg-grey-02 px-3 text-[0.9375rem] text-grey-79",
@@ -36,7 +37,7 @@ const input: HTMLAttributes<"input"> = page
       role: "combobox",
       "aria-autocomplete": "list",
       "aria-expanded": "false",
-      "aria-controls": "search-list",
+      "aria-controls": listId,
     };
 ---
 
@@ -89,7 +90,7 @@ const input: HTMLAttributes<"input"> = page
           </a>
         </div>
         <div data-scroller class="min-h-0 overflow-y-auto overscroll-contain">
-          <div id="search-list" role="listbox" aria-label="Search results" />
+          <div id={listId} role="listbox" aria-label="Search results" />
           <div data-sentinel aria-hidden="true" />
           <p
             hidden
@@ -157,12 +158,12 @@ const input: HTMLAttributes<"input"> = page
     field.select();
   });
 
-  const option = (hit: Hit, index: number) => {
+  const option = (hit: Hit, id: string) => {
     const row = element(
       "a",
       "group block px-3.5 py-2.5 hover:not-aria-selected:bg-grey-05 aria-selected:bg-blue-15 dark:hover:not-aria-selected:bg-grey-71 dark:aria-selected:bg-blue-65",
     );
-    row.id = `search-option-${index}`;
+    row.id = id;
     row.href = hit.url;
     row.tabIndex = -1;
     row.setAttribute("role", "option");
@@ -196,6 +197,9 @@ const input: HTMLAttributes<"input"> = page
     const count = root.querySelector<HTMLElement>("[data-count]")!;
     const all = root.querySelector<HTMLAnchorElement>("[data-all]")!;
 
+    const optionAt = (hit: Hit, index: number) =>
+      option(hit, `${list.id}-option-${index}`);
+
     let rows: HTMLAnchorElement[] = [];
     let active = -1;
     // The term and results that the popup shows.
@@ -222,7 +226,7 @@ const input: HTMLAttributes<"input"> = page
         if (!current || !more()) return;
         const hits = await current.hits(rows.length, rows.length + BATCH);
         if (current !== results) return;
-        const added = hits.map((hit, i) => option(hit, rows.length + i));
+        const added = hits.map((hit, i) => optionAt(hit, rows.length + i));
         rows.push(...added);
         list.append(...added);
       })().finally(() => {
@@ -258,7 +262,7 @@ const input: HTMLAttributes<"input"> = page
     const show = (value: string, next: Results | undefined, hits: Hit[]) => {
       select(-1);
       results = next;
-      rows = hits.map(option);
+      rows = hits.map(optionAt);
       list.replaceChildren(...rows);
       scroller.scrollTop = 0;
       const total = next?.total ?? 0;
