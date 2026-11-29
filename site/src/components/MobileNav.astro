@@ -199,13 +199,12 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
 
 {
   search && (
-    <div
+    // showModal() keeps focus inside, makes the page behind inert, and
+    // closes on Escape.
+    <dialog
       id="mobile-search"
-      hidden
-      role="dialog"
-      aria-modal="true"
       aria-label="Search"
-      class="fixed inset-0 z-30 flex flex-col bg-grey-01 md:hidden dark:bg-grey-87"
+      class="m-0 size-full max-h-none max-w-none flex-col bg-grey-01 p-0 text-inherit open:flex md:hidden dark:bg-grey-87"
     >
       <Search overlay id="search-field-mobile" class="min-h-0 flex-1">
         <button
@@ -216,7 +215,7 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
           Cancel
         </button>
       </Search>
-    </div>
+    </dialog>
   )
 }
 
@@ -229,9 +228,7 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
     }
 
     /* The page behind an open panel or the search does not scroll. */
-    :global(
-      html:has(#mobile-nav > details[open], #mobile-search:not([hidden]))
-    ) {
+    :global(html:has(#mobile-nav > details[open], #mobile-search[open])) {
       overflow: hidden;
     }
   }
@@ -253,7 +250,9 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
   import { watchCurrentHeading } from "../lib/current-heading";
 
   const bar = document.getElementById("mobile-nav");
-  const overlay = document.getElementById("mobile-search");
+  const overlay = document.getElementById(
+    "mobile-search",
+  ) as HTMLDialogElement | null;
   const opener = document.getElementById("mobile-search-open");
 
   if (bar) {
@@ -273,34 +272,40 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
       if (!bar.contains(event.target as Node)) close();
     });
 
-    const showSearch = (value: boolean) => {
+    const openSearch = () => {
       if (!overlay) return;
-      overlay.hidden = !value;
+      close();
+      overlay.showModal();
+      // Focus at once: iOS opens the keyboard only inside the tap.
       const field = overlay.querySelector("input")!;
-      if (value) {
-        close();
-        // Focus at once: iOS opens the keyboard only inside the tap.
-        field.focus();
-        field.select();
-      } else {
-        opener?.focus();
-      }
+      field.focus();
+      field.select();
     };
 
     if (overlay) {
       opener?.addEventListener("click", (event) => {
         event.preventDefault();
-        showSearch(true);
+        openSearch();
       });
       overlay
         .querySelector("[data-cancel]")!
-        .addEventListener("click", () => showSearch(false));
+        .addEventListener("click", () => overlay.close());
+      overlay.addEventListener("close", () => opener?.focus());
+      // From md up, the search is hidden, but an open modal still makes
+      // the page inert.
+      matchMedia("(width >= 48rem)").addEventListener("change", (event) => {
+        if (event.matches) overlay.close();
+      });
     }
 
+    // Escape closes the open panel and moves focus back to its button.
+    // The search dialog handles Escape itself.
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (overlay && !overlay.hidden) showSearch(false);
-      else close();
+      if (event.key !== "Escape" || overlay?.open) return;
+      const panel = panels.find((panel) => panel.open);
+      if (!panel) return;
+      panel.open = false;
+      panel.querySelector("summary")!.focus();
     });
 
     const crumb = bar.querySelector<HTMLElement>("[data-crumb]");
