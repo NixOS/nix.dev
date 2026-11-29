@@ -3,26 +3,10 @@ import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ExternalLink from "@lucide/astro/icons/external-link";
 import NixpkgsNavTree from "./NixpkgsNavTree.astro";
 import { findCollection, loadDocIndex, MANUALS } from "../lib/nixpkgs-doc";
+import { currentPath, manualOf, topics } from "../lib/navigation";
 
-const current = Astro.url.pathname.replace(/\/+$/, "");
-const inside = (path: string) =>
-  current === path || current.startsWith(`${path}/`);
-const topics = [
-  { label: "NixOS", href: "/nixos/preface", active: inside("/nixos") },
-  { label: "Nixpkgs", href: "/nixpkgs/preface", active: inside("/nixpkgs") },
-  // Nix manual lives on nix.dev until the Nix topic is migrated.
-  {
-    label: "Nix",
-    href: "https://nix.dev/manual/nix/latest/",
-    active: false,
-    external: true,
-  },
-];
-const manual = inside("/nixos")
-  ? "nixos"
-  : inside("/nixpkgs")
-    ? "nixpkgs"
-    : undefined;
+const current = currentPath(Astro.url);
+const manual = manualOf(current);
 const tree = manual ? (await loadDocIndex(manual)).tree : undefined;
 // A page inside a collection opens the sidebar on the collection's own list.
 const collection = tree && findCollection(tree, current);
@@ -35,7 +19,7 @@ const collection = tree && findCollection(tree, current);
     class="grid shrink-0 grid-cols-3 gap-0.5 bg-grey-05 p-[3px] dark:bg-grey-78"
   >
     {
-      topics.map(({ label, href, active, external }) => (
+      topics(current).map(({ label, href, active, external }) => (
         <li>
           <a
             href={href}
