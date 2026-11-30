@@ -59,3 +59,25 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # "Deploy site preview" deploys this output for pull requests that change
+      # site/. It has the Netlify secrets, so it can't run on the pull request.
+      - name: Record the pull request number
+        if: github.event_name == 'pull_request'
+        run: echo "$PR" > pr-number
+        env:
+          PR: ${{ github.event.pull_request.number }}
+
+      # dist has the static files. .netlify/v1 has the server and edge
+      # functions that the Netlify adapter generates.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: site-preview
+          path: |
+            site/dist
+            site/.netlify/v1
+            site/pr-number
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
