@@ -36,7 +36,9 @@ const collection = tree && findCollection(tree, current);
               "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65",
               active
                 ? "bg-blue-70 text-grey-82 dark:bg-blue-65 dark:text-grey-87"
-                : "text-grey-71 hover:opacity-80 dark:text-grey-17",
+                : external
+                  ? "bg-blue-05 text-grey-01 hover:opacity-80"
+                  : "text-grey-71 hover:opacity-80 dark:text-grey-17",
             ]}
           >
             {label}
