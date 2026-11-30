@@ -6,6 +6,12 @@ name: "Deploy site preview"
 # "Build site" builds the pull request without secrets and uploads the output.
 # This workflow has the Netlify secrets, so it runs no code from the pull
 # request: it only uploads that output to Netlify.
+#
+# The output includes server functions, and Netlify runs them with the
+# environment variables of the site. So a preview of a pull request from a
+# fork waits for a maintainer to approve it in the "site-preview-fork"
+# environment. That environment needs "Required reviewers" in the repository
+# settings; the deploy fails without it.
 on:
   workflow_run:
     workflows: ["Build site"]
@@ -18,35 +24,27 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
+env:
+  REPO: ${{ github.repository }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
 jobs:
-  deploy:
+  # Finds the pull request before anyone has to approve, so that pull requests
+  # that change nothing in site/ never wait for approval.
+  check:
     if: >-
       github.repository == 'NixOS/nix.dev' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: read
       # to download the artifact of the build run
       actions: read
-      # for the preview comment
-      pull-requests: write
-    defaults:
-      run:
-        working-directory: site
-        shell: bash
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
     steps:
-      # The default branch, for netlify.toml and the pinned netlify-cli
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Outside the checkout: the pull request controls the artifact content.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-preview
@@ -58,6 +56,7 @@ jobs:
       # that the pull request is still at the commit that was built.
       - name: Find the pull request
         id: pr
+        shell: bash
         run: |
           pr=$(cat "$RUNNER_TEMP/preview/pr-number")
           if ! [[ "$pr" =~ ^[0-9]+$ ]]; then
@@ -75,10 +74,56 @@ jobs:
             exit 0
           fi
           echo "number=$pr" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.number
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.event.workflow_run.head_repository.full_name == github.repository && 'site-preview' || 'site-preview-fork' }}
+    permissions:
+      contents: read
+      # to download the artifact and to read the environment settings
+      actions: read
+      # for the preview comment
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: site
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ needs.check.outputs.number }}
+    steps:
+      # GitHub creates a missing environment without protection rules, so
+      # without this check a fork preview would deploy without approval.
+      - name: Check that fork previews need approval
+        working-directory: .
+        run: |
+          rules=$(gh api "repos/$REPO/environments/site-preview-fork" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length')
+          if [ "$rules" = 0 ]; then
+            echo "::error::Environment site-preview-fork has no required reviewers"
+            exit 1
+          fi
+
+      # The default branch, for netlify.toml and the pinned netlify-cli
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Outside the checkout: the pull request controls the artifact content.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-preview
+          path: ${{ runner.temp }}/preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
 
       - name: Deploy to Netlify
         id: deploy
-        if: steps.pr.outputs.number
         run: |
           mkdir -p .netlify
           cp -R "$RUNNER_TEMP/preview/dist" dist
@@ -89,13 +134,11 @@ jobs:
             > "$RUNNER_TEMP/deploy.json"
           echo "url=$(jq -r .deploy_url "$RUNNER_TEMP/deploy.json")" >> "$GITHUB_OUTPUT"
         env:
-          PR: ${{ steps.pr.outputs.number }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.PERSONAL_POC_ACCESS_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_POC_SITE_ID }}
 
       # One comment per pull request, updated on every deploy.
       - name: Comment the preview link
-        if: steps.pr.outputs.number
         run: |
           marker="<!-- site-preview -->"
           body="$marker
@@ -109,5 +152,4 @@ jobs:
             gh api "repos/$REPO/issues/$PR/comments" -f body="$body"
           fi
         env:
-          PR: ${{ steps.pr.outputs.number }}
           URL: ${{ steps.deploy.outputs.url }}
