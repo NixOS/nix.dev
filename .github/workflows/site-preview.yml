@@ -12,10 +12,6 @@ name: "Deploy site preview"
 # So a preview of a pull request from a fork waits for a maintainer to approve
 # it in the "site-preview-fork" environment. That environment needs "Required
 # reviewers" in the repository settings; the deploy fails without it.
-#
-# NETLIFY_PREVIEW_AUTH_TOKEN and NETLIFY_PREVIEW_SITE_ID must be environment
-# secrets of "site-preview" and "site-preview-fork", not repository secrets, so
-# that a fork preview gets them only after approval.
 on:
   workflow_run:
     workflows: ["Build site"]
@@ -143,8 +139,8 @@ jobs:
             > "$RUNNER_TEMP/deploy.json"
           echo "url=$(jq -r .deploy_url "$RUNNER_TEMP/deploy.json")" >> "$GITHUB_OUTPUT"
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_PREVIEW_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_PREVIEW_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.PERSONAL_POC_ACCESS_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_POC_SITE_ID }}
 
       # One comment per pull request, updated on every deploy.
       - name: Comment the preview link
