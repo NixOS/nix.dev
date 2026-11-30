@@ -1,7 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { headings, toCommonmark } from "./nixpkgs-markdown";
+import {
+  containers,
+  headings,
+  inlineAnchorIds,
+  toCommonmark,
+  type AnchorTarget,
+} from "./nixpkgs-markdown";
 
 /** The manuals on this site. Each manual reads its own doc tree. */
 export const MANUALS = {
@@ -264,12 +270,43 @@ async function buildDocIndex(manual: Manual): Promise<DocIndex> {
   };
   await collectPages(nav.items, []);
 
+  // The manual links by bare id, `[](#sec-foo)`, to anchors on any page.
+  // Collect the anchors of every page first, so each link can point to the
+  // page that holds its anchor.
+  const anchors = new Map<string, AnchorTarget>();
+  for (const page of raw.values()) {
+    if (page.anchor) {
+      anchors.set(page.anchor, { href: page.href, text: page.title });
+    }
+    for (const heading of headings(page.markdown)) {
+      if (heading.id) {
+        anchors.set(heading.id, {
+          href: `${page.href}#${heading.id}`,
+          text: heading.title,
+        });
+      }
+    }
+    for (const container of containers(page.markdown)) {
+      anchors.set(container.id, {
+        href: `${page.href}#${container.id}`,
+        text: container.title,
+      });
+    }
+    for (const id of inlineAnchorIds(page.markdown)) {
+      anchors.set(id, { href: `${page.href}#${id}`, text: page.title });
+    }
+  }
+
   const pages = [...raw.values()].map((page) => ({
     slug: page.slug,
     href: page.href,
     title: page.title,
     file: page.file,
-    body: toCommonmark(page.markdown),
+    body: toCommonmark(page.markdown, {
+      anchor: (id) => anchors.get(id),
+      onDrop: (what) =>
+        console.warn(`${manual} doc: ${page.file}: dropped ${what}`),
+    }),
   }));
 
   const tree = (nodes: NavNode[]): TreeNode[] =>
