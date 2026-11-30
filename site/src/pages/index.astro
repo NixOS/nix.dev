@@ -1,72 +1,322 @@
 ---
-import Page from "../layouts/Page.astro";
-import ArrowRight from "@lucide/astro/icons/arrow-right";
-import Laptop from "@lucide/astro/icons/laptop";
-import Package from "@lucide/astro/icons/package";
-import TriangleExclamationPoint from "@lucide/astro/icons/triangle-exclamation-point";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import LayoutGrid from "@lucide/astro/icons/layout-grid";
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import MobileNav from "../components/MobileNav.astro";
+import Search from "../components/Search.astro";
+import ThemeSelector from "../components/ThemeSelector.astro";
+import GlyphNix from "../assets/landing/glyph-nix.svg";
+import GlyphNixos from "../assets/landing/glyph-nixos.svg";
+import GlyphNixpkgs from "../assets/landing/glyph-nixpkgs.svg";
+import SkylineNarrow from "../assets/landing/skyline-narrow.svg";
+import SkylineWide from "../assets/landing/skyline-wide.svg";
 import NixSnowflake from "../assets/nix-snowflake.svg";
-import Logo from "../assets/nixos-logo.svg";
+import { topics } from "../lib/navigation";
+import {
+  findCollection,
+  leaves,
+  loadDocIndex,
+  type Manual,
+} from "../lib/nixpkgs-doc";
+
+const indexes = {
+  nixos: await loadDocIndex("nixos"),
+  nixpkgs: await loadDocIndex("nixpkgs"),
+};
+
+/** The page of a manual from its file in the doc tree. */
+const page = (manual: Manual, file: string): string => {
+  const found = indexes[manual].pages.find((page) => page.file === file);
+  if (!found) throw new Error(`${manual} doc: no page for ${file}`);
+  return found.href;
+};
+
+// The cards follow the order of the topics. NixOS fills the left column,
+// Nixpkgs and Nix share the right one.
+const cards = {
+  NixOS: {
+    glyph: GlyphNixos,
+    text: "The Linux distribution built on Nix: configuration and administration.",
+    card: "min-h-[150px] md:row-span-2",
+    title: "md:text-[2.5rem]",
+    measure: "md:max-w-[280px]",
+    size: "w-[72px] md:w-24",
+  },
+  Nixpkgs: {
+    glyph: GlyphNixpkgs,
+    text: "The package collection: lib functions, build helpers, hooks and language frameworks.",
+    card: "min-h-[150px]",
+    title: "md:text-[2rem]",
+    measure: "md:max-w-[300px]",
+    size: "w-[54px] md:w-[72px]",
+  },
+  Nix: {
+    glyph: GlyphNix,
+    text: "Opens the Nix manual.",
+    card: "mt-3 min-h-[110px] md:mt-0",
+    title: "md:text-[1.75rem]",
+    measure: "md:max-w-[240px]",
+    // Centred under the 22px arrow, which shares its right edge.
+    size: "mr-0.5 w-[18px]",
+  },
+};
+
+const languages = page("nixpkgs", "languages-frameworks/index.md");
+const languageCount = leaves(
+  findCollection(indexes.nixpkgs.tree, languages)?.entries ?? [],
+).length;
+
+interface QuickLink {
+  label: string;
+  href: string;
+  count?: number;
+}
+
+const quickLinks: { title: string; links: QuickLink[] }[] = [
+  {
+    title: "NixOS",
+    links: [
+      {
+        label: "Installing NixOS",
+        href: page("nixos", "installation/installing.chapter.md"),
+      },
+      {
+        label: "Configuring NixOS",
+        href: page("nixos", "configuration/configuration.md"),
+      },
+      {
+        label: "Writing NixOS modules",
+        href: page("nixos", "development/writing-modules.chapter.md"),
+      },
+      // The site does not render the NixOS options yet.
+      {
+        label: "Options reference",
+        href: "https://search.nixos.org/options",
+      },
+      {
+        label: "Administration",
+        href: page("nixos", "administration/running.md"),
+      },
+    ],
+  },
+  {
+    title: "Nixpkgs",
+    links: [
+      {
+        label: "Standard environment",
+        href: page("nixpkgs", "stdenv/stdenv.chapter.md"),
+      },
+      {
+        label: "Trivial build helpers",
+        href: page("nixpkgs", "build-helpers/trivial-build-helpers.chapter.md"),
+      },
+      {
+        label: "Overriding",
+        href: page("nixpkgs", "using/overrides.chapter.md"),
+      },
+      {
+        label: "Overlays",
+        href: page("nixpkgs", "using/overlays.chapter.md"),
+      },
+      {
+        label: "Languages and frameworks",
+        href: languages,
+        count: languageCount,
+      },
+      {
+        label: "Library functions",
+        href: page("nixpkgs", "functions/library.md"),
+      },
+    ],
+  },
+];
+
+// The width of the content, 1104px.
+const container = "mx-auto w-full max-w-[69rem] px-4 md:px-6";
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65";
+const underline = "decoration-2 underline-offset-[6px] group-hover:underline";
 ---
 
-<Page toc={false} sidebar={false}>
-  <div
-    class="border-l-2 border-mahogany-40 dark:border-mahogany-50 pl-4 py-1 my-6"
-  >
-    <div class="mb-2">
-      <TriangleExclamationPoint size="1em" class="mr-2 inline" />
-      <strong>Attention</strong>
+<Base full>
+  <div class="bg-yellow text-sm leading-[22px] text-grey-78">
+    <div class:list={[container, "py-[9px]"]}>
+      This website is a work in progress.{" "}
+      <a
+        href="https://github.com/nixos/nix.dev"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline">Contributions are welcome.</a
+      >
     </div>
-    <span>This website is a work-in-progress. </span>
-    <a
-      href="https://github.com/nixos/nix.dev"
-      target="_blank"
-      rel="noopener noreferrer">Contributions are welcome.</a
-    >
   </div>
-  <Logo height="200" class="my-16 mx-auto" />
-  <div class="grid md:grid-cols-3 gap-4">
-    <a
-      href="/nix"
-      class="border border-grey-22 dark:border-grey-64 hover:border-grey-39 dark:hover:border-grey-51 p-3"
-      style="color: unset"
-    >
-      <div class="mb-2 flex gap-x-2 items-center">
-        <NixSnowflake width="1em" height="1em" />
-        <strong class="grow">Nix</strong>
-        <ArrowRight size="1em" />
-      </div>
-      <div>The Nix language, CLI, store, and package management.</div>
-    </a>
 
-    <a
-      href="/nixos"
-      class="border border-grey-22 dark:border-grey-64 hover:border-grey-39 dark:hover:border-grey-51 p-3"
-      style="color: unset"
-    >
-      <div class="mb-2 flex gap-x-2 items-center">
-        <Laptop size="1em" />
-        <strong class="grow">NixOS</strong>
-        <ArrowRight size="1em" />
-      </div>
-      <div>
-        The Linux distribution built on Nix: configuration and administration.
-      </div>
-    </a>
+  <MobileNav home crumbs={[]} headings={[]} search />
+  <header class="sticky top-0 z-20 hidden bg-grey-01 md:block dark:bg-grey-87">
+    <div class:list={[container, "flex h-14 items-center justify-between"]}>
+      <a href="/" aria-label="Home" class:list={["block", focus]}>
+        <NixSnowflake width={32} height={32} aria-hidden="true" />
+      </a>
+      <ThemeSelector class="grid size-11 place-items-center" />
+    </div>
+  </header>
 
-    <a
-      href="/nixpkgs/preface"
-      class="border border-grey-22 dark:border-grey-64 hover:border-grey-39 dark:hover:border-grey-51 p-3"
-      style="color: unset"
-    >
-      <div class="mb-2 flex gap-x-2 items-center">
-        <Package size="1em" />
-        <strong class="grow">Nixpkgs</strong>
-        <ArrowRight size="1em" />
+  <main id="main-content" class="text-grey-78 dark:text-grey-08">
+    <div class="relative pb-12 md:pb-14">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-30 overflow-hidden md:h-36 dark:opacity-15"
+      >
+        <SkylineNarrow
+          class="absolute bottom-0 left-1/2 max-w-none -translate-x-1/2 md:hidden"
+        />
+        <SkylineWide
+          class="absolute bottom-0 left-1/2 hidden max-w-none -translate-x-1/2 md:block"
+        />
       </div>
-      <div>
-        The package collection: lib functions, build helpers, hooks, and
-        language frameworks.
+
+      <div class:list={[container, "relative"]}>
+        <div class="pt-2 pb-8 md:pt-8 md:pb-10">
+          <a
+            href="/"
+            aria-label="Home"
+            class:list={["mb-6 block w-fit md:hidden", focus]}
+          >
+            <NixSnowflake width={32} height={32} aria-hidden="true" />
+          </a>
+          <h1
+            class="text-[1.875rem] leading-[1.1] tracking-[-0.01em] md:text-[2.5rem] dark:text-grey-03"
+          >
+            Nix documentation
+          </h1>
+          <p
+            class="mt-3 mb-5 max-w-140 text-base leading-6 text-grey-57 md:mt-3.5 md:mb-6 md:text-[1.0625rem] md:leading-[26px] dark:text-grey-28"
+          >
+            Manuals and references for the Nix language and command line, the
+            NixOS distribution and the Nixpkgs collection.
+          </p>
+          <Search hero class="max-w-140" />
+        </div>
+
+        <div
+          class="flex flex-col gap-3 md:grid md:grid-cols-[7fr_5fr] md:grid-rows-[240px_120px] md:gap-6"
+        >
+          {
+            topics("/").map(({ label, href, external }) => {
+              const {
+                glyph: Glyph,
+                text,
+                card,
+                title,
+                measure,
+                size,
+              } = cards[label as keyof typeof cards];
+              return (
+                <a
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener" : undefined}
+                  class:list={[
+                    "group relative block p-5 md:p-8",
+                    external
+                      ? "bg-blue-05 text-grey-01"
+                      : "bg-grey-05 dark:bg-grey-78",
+                    card,
+                    focus,
+                  ]}
+                >
+                  <div
+                    class:list={[
+                      "text-[2rem] leading-[1.1] tracking-[-0.01em]",
+                      title,
+                      underline,
+                    ]}
+                  >
+                    {label}
+                  </div>
+                  <div
+                    class:list={[
+                      "mt-2.5 max-w-[230px] text-[0.9375rem] leading-[22px] md:leading-6",
+                      external
+                        ? "text-blue-80"
+                        : "text-grey-57 dark:text-grey-28",
+                      measure,
+                    ]}
+                  >
+                    {text}
+                  </div>
+                  {external && (
+                    <ArrowUpRight
+                      size={22}
+                      stroke-width={1.75}
+                      aria-hidden="true"
+                      class="absolute top-5 right-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 md:top-6 md:right-7"
+                    />
+                  )}
+                  <Glyph
+                    aria-hidden="true"
+                    class:list={[
+                      "absolute right-5 bottom-4 h-auto md:right-7 md:bottom-6",
+                      size,
+                    ]}
+                  />
+                </a>
+              );
+            })
+          }
+        </div>
       </div>
-    </a>
-  </div>
-</Page>
+    </div>
+
+    <section class:list={[container, "pt-10 pb-8 md:pt-14 md:pb-12"]}>
+      <h2
+        class="mb-5 text-2xl leading-[1.1] tracking-[-0.01em] md:mb-7 md:text-[1.75rem] dark:text-grey-03"
+      >
+        Quick links
+      </h2>
+      <div class="flex flex-wrap gap-x-16 gap-y-7 md:gap-y-10">
+        {
+          quickLinks.map(({ title, links }) => (
+            <div class="max-w-110 min-w-0 flex-[1_1_260px] md:flex-[1_1_320px]">
+              <h3 class="mb-2 text-sm leading-6 text-grey-51 dark:text-grey-39">
+                {title}
+              </h3>
+              <ul>
+                {links.map(({ label, href, count }) => (
+                  <li>
+                    <a
+                      href={href}
+                      class:list={[
+                        "group flex min-h-11 items-center justify-between gap-4 md:min-h-10",
+                        focus,
+                      ]}
+                    >
+                      <span class={underline}>{label}</span>
+                      {count !== undefined && (
+                        <span class="flex items-center gap-2">
+                          <span class="bg-grey-05 px-1.5 text-xs leading-[18px] dark:bg-grey-78">
+                            {count}
+                          </span>
+                          <LayoutGrid
+                            size={16}
+                            stroke-width={1.75}
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <Footer
+    class={`${container} pb-8 text-sm leading-[22px] text-grey-51 md:pb-12 dark:text-grey-39`}
+  />
+</Base>
