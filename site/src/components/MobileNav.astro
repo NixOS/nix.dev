@@ -5,6 +5,7 @@ import Menu from "@lucide/astro/icons/menu";
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
 import MobileNavTree from "./MobileNavTree.astro";
+import ThemeSelector from "./ThemeSelector.astro";
 import Search from "./Search.astro";
 import { loadDocIndex } from "../lib/nixpkgs-doc";
 import { currentPath, manualOf, topics } from "../lib/navigation";
@@ -16,9 +17,11 @@ interface Props {
   headings: { depth: number; slug: string; text: string }[];
   /** Opens the live search over the page. Off on the search page. */
   search: boolean;
+  /** The landing page: no title, and a theme toggle next to the search. */
+  home?: boolean;
 }
 
-const { title, crumbs, headings, search } = Astro.props;
+const { title, crumbs, headings, search, home = false } = Astro.props;
 
 const current = currentPath(Astro.url);
 const manual = manualOf(current);
@@ -39,13 +42,18 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
 
 <header
   id="mobile-nav"
-  class="sticky top-0 z-20 flex h-13 items-center gap-1 bg-grey-05 px-1 text-grey-79 md:hidden dark:bg-grey-78 dark:text-grey-08"
+  class:list={[
+    "sticky top-0 z-20 flex items-center md:hidden",
+    home
+      ? "h-14 justify-end bg-grey-01 px-4 text-grey-78 dark:bg-grey-87 dark:text-grey-08"
+      : "h-13 gap-1 bg-grey-05 px-1 text-grey-79 dark:bg-grey-78 dark:text-grey-08",
+  ]}
 >
   {
     /* Without JavaScript, the panels are plain details elements. The shared
       name lets only one of them open at a time. */
   }
-  <details name="mobile-nav" class="group/menu">
+  <details name="mobile-nav" class:list={["group/menu", home && "order-last"]}>
     <summary aria-label="Menu" class:list={[summary, button]}>
       <Menu
         size={20}
@@ -62,7 +70,14 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
     </summary>
     <nav
       aria-label="Menu"
-      class="fixed inset-x-0 top-13 bottom-0 overflow-y-auto overscroll-contain bg-grey-01 pb-8 dark:bg-grey-87"
+      class:list={[
+        "inset-x-0 overflow-y-auto overscroll-contain bg-grey-01 pb-8 text-grey-79 dark:bg-grey-87 dark:text-grey-08",
+        // The banner above the landing page bar moves the bar down, so the
+        // panel hangs from the bar, not from the top of the viewport.
+        home
+          ? "absolute top-full h-[calc(100dvh-3.5rem)]"
+          : "fixed top-13 bottom-0",
+      ]}
     >
       <ul aria-label="Topic" class="flex gap-7 px-4 pt-1 pb-2">
         {
@@ -184,7 +199,7 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
           )}
         </nav>
       </details>
-    ) : (
+    ) : home ? null : (
       <span class="min-w-0 flex-1 truncate px-2 text-sm font-semibold">
         {pageTitle}
       </span>
@@ -195,6 +210,7 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
   <a id="mobile-search-open" href="/search/" aria-label="Search" class={button}>
     <SearchIcon size={20} stroke-width={1.75} aria-hidden="true" />
   </a>
+  {home && <ThemeSelector class={button} />}
 </header>
 
 {
