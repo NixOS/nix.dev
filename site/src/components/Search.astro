@@ -10,26 +10,39 @@ interface Props {
   /** Fills its container: the results show below the field, not in a popup. */
   overlay?: boolean;
   id?: string;
+  /** The large field in the hero of the landing page. */
+  hero?: boolean;
 }
 
-const { page = false, overlay = false, id = "search-field" } = Astro.props;
+const {
+  page = false,
+  overlay = false,
+  id = "search-field",
+  hero = false,
+} = Astro.props;
 const listId = `${id}-list`;
 
-const field = [
-  "h-9 w-full bg-grey-02 px-3 text-[0.9375rem] text-grey-79",
-  "placeholder:text-grey-57 focus:outline-2 focus:outline-blue-15",
-  "dark:bg-grey-81 dark:text-grey-08 dark:placeholder:text-grey-28 dark:focus:outline-blue-65",
-];
+const field = hero
+  ? [
+      "h-13 w-full bg-grey-05 px-3.5 text-base text-grey-78 md:text-[1.0625rem]",
+      "placeholder:text-grey-51 focus:outline-2 focus:outline-blue-15",
+      "dark:bg-grey-78 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
+    ]
+  : [
+      "h-9 w-full bg-grey-02 px-3 text-[0.9375rem] text-grey-79",
+      "placeholder:text-grey-57 focus:outline-2 focus:outline-blue-15",
+      "dark:bg-grey-81 dark:text-grey-08 dark:placeholder:text-grey-28 dark:focus:outline-blue-65",
+    ];
 
 const keyBase = [
   "inline-block min-w-[1.7em] px-[0.42em] text-center align-[0.06em]",
   "font-sans text-[0.8em] leading-[1.65] font-medium",
 ];
 
-const key = [
-  keyBase,
-  "bg-grey-01 text-grey-57 dark:bg-grey-87 dark:text-grey-28",
-];
+// The hero shows the keys in one box, the other fields one box per key.
+const key = hero
+  ? "font-sans"
+  : [keyBase, "bg-grey-01 text-grey-57 dark:bg-grey-87 dark:text-grey-28"];
 
 const pageKey = [
   keyBase,
@@ -90,13 +103,23 @@ const input: HTMLAttributes<"input"> = page
           hidden
           aria-hidden="true"
           data-search-keys
-          class="pointer-events-none invisible absolute top-1/2 right-2 -translate-y-1/2 text-[0.9375rem] leading-none whitespace-nowrap peer-[:placeholder-shown:not(:focus)]:visible"
+          class:list={[
+            "pointer-events-none invisible absolute top-1/2 -translate-y-1/2 whitespace-nowrap peer-[:placeholder-shown:not(:focus)]:visible",
+            hero
+              ? "right-3.5 bg-grey-01 px-2 py-[3px] text-[0.8125rem] leading-4 text-grey-51 max-md:hidden dark:bg-grey-87 dark:text-grey-39"
+              : "right-2 text-[0.9375rem] leading-none",
+          ]}
         >
           <>
             <kbd data-modifier class:list={key}>
               Ctrl
             </kbd>
-            <span class="mx-[0.2em] text-[0.8em] text-grey-57 dark:text-grey-28">
+            <span
+              class:list={[
+                "mx-[0.2em]",
+                !hero && "text-[0.8em] text-grey-57 dark:text-grey-28",
+              ]}
+            >
               +
             </span>
             <kbd class:list={key}>K</kbd>
