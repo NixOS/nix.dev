@@ -4,14 +4,18 @@ name: "Deploy site preview"
 # links it in a pull request comment.
 #
 # "Build site" builds the pull request without secrets and uploads the output.
-# This workflow has the Netlify secrets, so it runs no code from the pull
-# request: it only uploads that output to Netlify.
+# This workflow deploys that output with the Netlify secrets. The output is
+# code from the pull request: Netlify runs its server functions with the
+# environment variables of the site, and netlify-cli imports its edge functions
+# in Deno with network and environment access to read their config.
 #
-# The output includes server functions, and Netlify runs them with the
-# environment variables of the site. So a preview of a pull request from a
-# fork waits for a maintainer to approve it in the "site-preview-fork"
-# environment. That environment needs "Required reviewers" in the repository
-# settings; the deploy fails without it.
+# So a preview of a pull request from a fork waits for a maintainer to approve
+# it in the "site-preview-fork" environment. That environment needs "Required
+# reviewers" in the repository settings; the deploy fails without it.
+#
+# NETLIFY_PREVIEW_AUTH_TOKEN and NETLIFY_PREVIEW_SITE_ID must be environment
+# secrets of "site-preview" and "site-preview-fork", not repository secrets, so
+# that a fork preview gets them only after approval.
 on:
   workflow_run:
     workflows: ["Build site"]
@@ -94,12 +98,12 @@ jobs:
         working-directory: site
         shell: bash
     env:
-      GH_TOKEN: ${{ github.token }}
       PR: ${{ needs.check.outputs.number }}
     steps:
       # GitHub creates a missing environment without protection rules, so
       # without this check a fork preview would deploy without approval.
       - name: Check that fork previews need approval
+        if: github.event.workflow_run.head_repository.full_name != github.repository
         working-directory: .
         run: |
           rules=$(gh api "repos/$REPO/environments/site-preview-fork" \
@@ -108,11 +112,16 @@ jobs:
             echo "::error::Environment site-preview-fork has no required reviewers"
             exit 1
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       # The default branch, for netlify.toml and the pinned netlify-cli
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # for netlify-cli
+      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
 
       # Outside the checkout: the pull request controls the artifact content.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -134,8 +143,8 @@ jobs:
             > "$RUNNER_TEMP/deploy.json"
           echo "url=$(jq -r .deploy_url "$RUNNER_TEMP/deploy.json")" >> "$GITHUB_OUTPUT"
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.PERSONAL_POC_ACCESS_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_POC_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_PREVIEW_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_PREVIEW_SITE_ID }}
 
       # One comment per pull request, updated on every deploy.
       - name: Comment the preview link
@@ -152,4 +161,5 @@ jobs:
             gh api "repos/$REPO/issues/$PR/comments" -f body="$body"
           fi
         env:
+          GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.deploy.outputs.url }}
