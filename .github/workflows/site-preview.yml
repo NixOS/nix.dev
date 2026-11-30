@@ -1,0 +1,113 @@
+name: "Deploy site preview"
+
+# Deploys a preview of the site for each pull request that changes site/, and
+# links it in a pull request comment.
+#
+# "Build site" builds the pull request without secrets and uploads the output.
+# This workflow has the Netlify secrets, so it runs no code from the pull
+# request: it only uploads that output to Netlify.
+on:
+  workflow_run:
+    workflows: ["Build site"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'NixOS/nix.dev' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # to download the artifact of the build run
+      actions: read
+      # for the preview comment
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: site
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # The default branch, for netlify.toml and the pinned netlify-cli
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Outside the checkout: the pull request controls the artifact content.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-preview
+          path: ${{ runner.temp }}/preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # The pull request wrote the number, so check that it is a number and
+      # that the pull request is still at the commit that was built.
+      - name: Find the pull request
+        id: pr
+        run: |
+          pr=$(cat "$RUNNER_TEMP/preview/pr-number")
+          if ! [[ "$pr" =~ ^[0-9]+$ ]]; then
+            echo "::error::Not a pull request number: $pr"
+            exit 1
+          fi
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "Pull request #$pr moved on from $HEAD_SHA, the next build deploys it"
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$pr/files" --jq '.[].filename')
+          if ! grep -q '^site/' <<< "$files"; then
+            echo "Pull request #$pr changes nothing in site/"
+            exit 0
+          fi
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Netlify
+        id: deploy
+        if: steps.pr.outputs.number
+        run: |
+          mkdir -p .netlify
+          cp -R "$RUNNER_TEMP/preview/dist" dist
+          cp -R "$RUNNER_TEMP/preview/.netlify/v1" .netlify/v1
+          nix run -f .. netlify-cli -- deploy --no-build --json \
+            --alias "pr-$PR" \
+            --message "PR #$PR @ $HEAD_SHA" \
+            > "$RUNNER_TEMP/deploy.json"
+          echo "url=$(jq -r .deploy_url "$RUNNER_TEMP/deploy.json")" >> "$GITHUB_OUTPUT"
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.PERSONAL_POC_ACCESS_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_POC_SITE_ID }}
+
+      # One comment per pull request, updated on every deploy.
+      - name: Comment the preview link
+        if: steps.pr.outputs.number
+        run: |
+          marker="<!-- site-preview -->"
+          body="$marker
+          Preview of the site at $HEAD_SHA: $URL"
+          ids=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          id=$(head -n 1 <<< "$ids")
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -f body="$body"
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body"
+          fi
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          URL: ${{ steps.deploy.outputs.url }}
