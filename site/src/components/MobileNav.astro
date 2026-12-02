@@ -7,6 +7,7 @@ import X from "@lucide/astro/icons/x";
 import MobileNavTree from "./MobileNavTree.astro";
 import ThemeSelector from "./ThemeSelector.astro";
 import Search from "./Search.astro";
+import NixSnowflake from "../assets/nix-snowflake.svg";
 import { loadDocIndex } from "../lib/nixpkgs-doc";
 import { currentPath, manualOf, topics } from "../lib/navigation";
 import { config } from "../site.config.ts";
@@ -199,7 +200,15 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
           )}
         </nav>
       </details>
-    ) : home ? null : (
+    ) : home ? (
+      <a
+        href="/"
+        aria-label="Home"
+        class="mr-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65"
+      >
+        <NixSnowflake width={32} height={32} aria-hidden="true" />
+      </a>
+    ) : (
       <span class="min-w-0 flex-1 truncate px-2 text-sm font-semibold">
         {pageTitle}
       </span>
