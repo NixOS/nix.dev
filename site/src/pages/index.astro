@@ -27,9 +27,12 @@ const texts: Record<string, string> = {
   Nix: "The package manager and its language.",
 };
 
-const links = [
+const searchTools = [
   { label: "Packages", href: "https://search.nixos.org/packages" },
   { label: "Options", href: "https://search.nixos.org/options" },
+];
+
+const links = [
   { label: "Community", href: "https://discourse.nixos.org" },
   { label: "Homepage", href: "https://nixos.org" },
 ];
@@ -165,7 +168,34 @@ const chamfer =
         >
           NixOS documentation
         </h1>
-        <Search hero id="landing-search" class="mb-12" />
+        <div class="mb-12">
+          <Search hero id="landing-search" />
+          <nav aria-label="Search tools">
+            <ul class="mt-2 flex flex-wrap gap-x-7">
+              {
+                searchTools.map(({ label, href }) => (
+                  <li>
+                    <a
+                      href={href}
+                      rel="noopener"
+                      class:list={[
+                        "flex items-baseline gap-2 py-2.5 text-[0.9375rem] leading-6",
+                        underline,
+                        focus,
+                      ]}
+                    >
+                      {label}
+                      <span class="font-mono text-xs leading-5 text-grey-57 dark:text-grey-28">
+                        {new URL(href).host} <span aria-hidden="true">↗</span>
+                      </span>
+                      <span class="sr-only"> (external site)</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </div>
 
         <ul class="flex flex-col gap-4">
           {
