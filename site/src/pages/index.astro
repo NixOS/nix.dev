@@ -1,24 +1,13 @@
 ---
-import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
-import LayoutGrid from "@lucide/astro/icons/layout-grid";
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import MobileNav from "../components/MobileNav.astro";
 import Search from "../components/Search.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
-import GlyphNix from "../assets/landing/glyph-nix.svg";
-import GlyphNixos from "../assets/landing/glyph-nixos.svg";
-import GlyphNixpkgs from "../assets/landing/glyph-nixpkgs.svg";
-import SkylineNarrow from "../assets/landing/skyline-narrow.svg";
-import SkylineWide from "../assets/landing/skyline-wide.svg";
+import LambdaFacets from "../assets/landing/lambda-facets.svg";
 import NixSnowflake from "../assets/nix-snowflake.svg";
 import { topics } from "../lib/navigation";
-import {
-  findCollection,
-  leaves,
-  loadDocIndex,
-  type Manual,
-} from "../lib/nixpkgs-doc";
+import { loadDocIndex, type Manual } from "../lib/nixpkgs-doc";
 
 const indexes = {
   nixos: await loadDocIndex("nixos"),
@@ -32,48 +21,23 @@ const page = (manual: Manual, file: string): string => {
   return found.href;
 };
 
-// The cards follow the order of the topics. NixOS fills the left column,
-// Nixpkgs and Nix share the right one.
-const cards = {
-  NixOS: {
-    glyph: GlyphNixos,
-    text: "The Linux distribution built on Nix: configuration and administration.",
-    card: "min-h-[150px] md:row-span-2",
-    title: "md:text-[2.5rem]",
-    measure: "md:max-w-[280px]",
-    size: "w-[72px] md:w-24",
-  },
-  Nixpkgs: {
-    glyph: GlyphNixpkgs,
-    text: "The package collection: lib functions, build helpers, hooks and language frameworks.",
-    card: "min-h-[150px]",
-    title: "md:text-[2rem]",
-    measure: "md:max-w-[300px]",
-    size: "w-[54px] md:w-[72px]",
-  },
-  Nix: {
-    glyph: GlyphNix,
-    text: "Opens the Nix manual.",
-    card: "mt-3 min-h-[110px] md:mt-0",
-    title: "md:text-[1.75rem]",
-    measure: "md:max-w-[240px]",
-    // Centred under the 22px arrow, which shares its right edge.
-    size: "mr-0.5 w-[18px]",
-  },
+const texts: Record<string, string> = {
+  NixOS: "Install, configure and administer the system.",
+  Nixpkgs: "Packages, build helpers and language ecosystems.",
+  Nix: "The package manager and its language.",
 };
 
-const languages = page("nixpkgs", "languages-frameworks/index.md");
-const languageCount = leaves(
-  findCollection(indexes.nixpkgs.tree, languages)?.entries ?? [],
-).length;
+const links = [
+  { label: "Packages", href: "https://search.nixos.org/packages" },
+  { label: "Options", href: "https://search.nixos.org/options" },
+  { label: "Community", href: "https://discourse.nixos.org" },
+  { label: "Homepage", href: "https://nixos.org" },
+];
 
-interface QuickLink {
-  label: string;
-  href: string;
-  count?: number;
-}
-
-const quickLinks: { title: string; links: QuickLink[] }[] = [
+const quickLinks: {
+  title: string;
+  links: { label: string; href: string }[];
+}[] = [
   {
     title: "NixOS",
     links: [
@@ -121,8 +85,7 @@ const quickLinks: { title: string; links: QuickLink[] }[] = [
       },
       {
         label: "Languages and frameworks",
-        href: languages,
-        count: languageCount,
+        href: page("nixpkgs", "languages-frameworks/index.md"),
       },
       {
         label: "Library functions",
@@ -132,16 +95,17 @@ const quickLinks: { title: string; links: QuickLink[] }[] = [
   },
 ];
 
-// The width of the content, 1104px.
-const container = "mx-auto w-full max-w-[69rem] px-4 md:px-6";
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65";
-const underline = "decoration-2 underline-offset-[6px] group-hover:underline";
+  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-blue-05 dark:focus-visible:outline-blue-65";
+const underline = "decoration-[1.5px] underline-offset-[5px] hover:underline";
+// The top right corner is cut at 60°: 36px wide and 36px × tan(60°) high.
+const chamfer =
+  "[clip-path:polygon(0_0,calc(100%-36px)_0,100%_62.35px,100%_100%,0_100%)]";
 ---
 
 <Base full>
   <div class="bg-yellow text-sm leading-[22px] text-grey-78">
-    <div class:list={[container, "py-[9px]"]}>
+    <div class="mx-auto w-full max-w-[69rem] px-4 py-[9px] md:px-6">
       This website is a work in progress.{" "}
       <a
         href="https://github.com/nixos/nix.dev"
@@ -153,170 +117,152 @@ const underline = "decoration-2 underline-offset-[6px] group-hover:underline";
   </div>
 
   <MobileNav home crumbs={[]} headings={[]} search />
-  <header class="sticky top-0 z-20 hidden bg-grey-01 md:block dark:bg-grey-87">
-    <div class:list={[container, "flex h-14 items-center justify-between"]}>
-      <a href="/" aria-label="Home" class:list={["block", focus]}>
-        <NixSnowflake width={32} height={32} aria-hidden="true" />
-      </a>
-      <ThemeSelector class="grid size-11 place-items-center" />
-    </div>
-  </header>
 
-  <main id="main-content" class="text-grey-78 dark:text-grey-08">
-    <div class="relative pb-12 md:pb-14">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-30 overflow-hidden md:h-36 dark:opacity-15"
+  <div class="relative isolate flex flex-1 flex-col overflow-hidden">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 hidden md:block"
+    >
+      <LambdaFacets
+        class="absolute top-10 left-[calc(100%-330px)] size-[880px] max-w-none dark:opacity-5"
+      />
+      {/* Hairlines at 60° and 30°, a hint of the snowflake. */}
+      <svg
+        width="1440"
+        height="900"
+        viewBox="0 0 1440 900"
+        class="absolute top-0 left-0 max-w-none stroke-[#dce6f6] dark:opacity-15"
       >
-        <SkylineNarrow
-          class="absolute bottom-0 left-1/2 max-w-none -translate-x-1/2 md:hidden"
-        />
-        <SkylineWide
-          class="absolute bottom-0 left-1/2 hidden max-w-none -translate-x-1/2 md:block"
-        />
-      </div>
+        <line x1="30" y1="900" x2="340" y2="363.1"></line>
+        <line x1="30" y1="900" x2="289.8" y2="750"></line>
+        <line x1="200" y1="930" x2="410" y2="566.3"></line>
+      </svg>
+    </div>
 
-      <div class:list={[container, "relative"]}>
-        <div class="pt-2 pb-8 md:pt-8 md:pb-10">
-          <a
-            href="/"
-            aria-label="Home"
-            class:list={["mb-6 block w-fit md:hidden", focus]}
-          >
-            <NixSnowflake width={32} height={32} aria-hidden="true" />
-          </a>
-          <h1
-            class="text-[1.875rem] leading-[1.1] tracking-[-0.01em] md:text-[2.5rem] dark:text-grey-03"
-          >
-            Nix documentation
-          </h1>
-          <p
-            class="mt-3 mb-5 max-w-140 text-base leading-6 text-grey-57 md:mt-3.5 md:mb-6 md:text-[1.0625rem] md:leading-[26px] dark:text-grey-28"
-          >
-            Manuals and references for the Nix language and command line, the
-            NixOS distribution and the Nixpkgs collection.
-          </p>
-          <Search hero class="max-w-140" />
-        </div>
+    <header class="hidden h-[76px] items-center px-12 pt-5 md:flex">
+      <nav aria-label="Links" class="ml-auto flex items-center gap-8">
+        {
+          links.map(({ label, href }) => (
+            <a
+              href={href}
+              class:list={[
+                "text-[0.9375rem] leading-11 text-grey-57 dark:text-grey-28",
+                underline,
+                focus,
+              ]}
+            >
+              {label}
+            </a>
+          ))
+        }
+        <ThemeSelector
+          class:list={[
+            "-mx-3 grid size-11 place-items-center text-grey-57 dark:text-grey-28",
+            focus,
+          ]}
+        />
+      </nav>
+    </header>
 
-        <div
-          class="flex flex-col gap-3 md:grid md:grid-cols-[7fr_5fr] md:grid-rows-[240px_120px] md:gap-6"
+    <main
+      id="main-content"
+      class="px-4 pt-2 pb-16 text-grey-78 md:px-6 md:pt-[108px] md:pb-24 dark:text-grey-08"
+    >
+      <div class="mx-auto max-w-160">
+        <a
+          href="/"
+          aria-label="Home"
+          class:list={["mb-6 block w-fit md:hidden", focus]}
         >
+          <NixSnowflake width={32} height={32} aria-hidden="true" />
+        </a>
+        <h1
+          class="mb-7 text-[2rem] leading-[1.15] tracking-[-0.01em] text-blue-15 md:text-[2.75rem] dark:text-blue-65"
+        >
+          NixOS documentation
+        </h1>
+        <Search hero id="landing-search" class="mb-12" />
+
+        <ul class="flex flex-col gap-4">
           {
-            topics("/").map(({ label, href, external }) => {
-              const {
-                glyph: Glyph,
-                text,
-                card,
-                title,
-                measure,
-                size,
-              } = cards[label as keyof typeof cards];
-              return (
+            topics("/").map(({ label, href, external }) => (
+              <li>
                 <a
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener" : undefined}
                   class:list={[
-                    "group relative block p-5 md:p-8",
-                    external
-                      ? "bg-blue-05 text-grey-01"
-                      : "bg-grey-05 dark:bg-grey-78",
-                    card,
-                    focus,
+                    "group block min-h-28 bg-grey-05 px-7 py-6 focus-visible:outline-2 focus-visible:-outline-offset-[6px] focus-visible:outline-blue-05 dark:bg-grey-78 dark:focus-visible:outline-blue-65",
+                    chamfer,
                   ]}
                 >
-                  <div
-                    class:list={[
-                      "text-[2rem] leading-[1.1] tracking-[-0.01em]",
-                      title,
-                      underline,
-                    ]}
-                  >
-                    {label}
-                  </div>
-                  <div
-                    class:list={[
-                      "mt-2.5 max-w-[230px] text-[0.9375rem] leading-[22px] md:leading-6",
-                      external
-                        ? "text-blue-80"
-                        : "text-grey-57 dark:text-grey-28",
-                      measure,
-                    ]}
-                  >
-                    {text}
-                  </div>
-                  {external && (
-                    <ArrowUpRight
-                      size={22}
-                      stroke-width={1.75}
-                      aria-hidden="true"
-                      class="absolute top-5 right-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 md:top-6 md:right-7"
-                    />
-                  )}
-                  <Glyph
-                    aria-hidden="true"
-                    class:list={[
-                      "absolute right-5 bottom-4 h-auto md:right-7 md:bottom-6",
-                      size,
-                    ]}
-                  />
+                  <h2 class="flex items-baseline justify-between gap-4 text-h3 leading-8 text-blue-15 dark:text-blue-65">
+                    <span class="decoration-[1.5px] underline-offset-[5px] group-hover:underline">
+                      {label}
+                    </span>
+                    {external && (
+                      <span class="font-mono text-sm leading-[22px] whitespace-nowrap">
+                        {new URL(href).host} <span aria-hidden="true">↗</span>
+                        <span class="sr-only"> (external site)</span>
+                      </span>
+                    )}
+                  </h2>
+                  <p class="mt-1.5 text-base leading-6 text-grey-57 dark:text-grey-28">
+                    {texts[label]}
+                  </p>
                 </a>
-              );
-            })
+              </li>
+            ))
           }
-        </div>
-      </div>
-    </div>
+        </ul>
 
-    <section class:list={[container, "pt-10 pb-8 md:pt-14 md:pb-12"]}>
-      <h2
-        class="mb-5 text-2xl leading-[1.1] tracking-[-0.01em] md:mb-7 md:text-[1.75rem] dark:text-grey-03"
-      >
-        Quick links
-      </h2>
-      <div class="flex flex-wrap gap-x-16 gap-y-7 md:gap-y-10">
-        {
-          quickLinks.map(({ title, links }) => (
-            <div class="max-w-110 min-w-0 flex-[1_1_260px] md:flex-[1_1_320px]">
-              <h3 class="mb-2 text-sm leading-6 text-grey-51 dark:text-grey-39">
-                {title}
-              </h3>
-              <ul>
-                {links.map(({ label, href, count }) => (
-                  <li>
-                    <a
-                      href={href}
-                      class:list={[
-                        "group flex min-h-11 items-center justify-between gap-4 md:min-h-10",
-                        focus,
-                      ]}
-                    >
-                      <span class={underline}>{label}</span>
-                      {count !== undefined && (
-                        <span class="flex items-center gap-2">
-                          <span class="bg-grey-05 px-1.5 text-xs leading-[18px] dark:bg-grey-78">
-                            {count}
-                          </span>
-                          <LayoutGrid
-                            size={16}
-                            stroke-width={1.75}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
+        <section aria-labelledby="quick-links" class="mt-16">
+          <h2
+            id="quick-links"
+            class="mb-5 text-h3 leading-8 text-blue-15 dark:text-blue-65"
+          >
+            Quick links
+          </h2>
+          <div class="grid gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+            {
+              quickLinks.map(({ title, links }) => (
+                <nav aria-label={`${title} quick links`}>
+                  <p class="mb-1 font-mono text-[0.8125rem] leading-5 text-grey-57 dark:text-grey-28">
+                    {title}
+                  </p>
+                  <ul>
+                    {links.map(({ label, href }) => (
+                      <li>
+                        <a
+                          href={href}
+                          class:list={[
+                            "block py-2.5 text-base leading-6",
+                            underline,
+                            focus,
+                          ]}
+                        >
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))
+            }
+          </div>
+        </section>
       </div>
-    </section>
-  </main>
+    </main>
 
-  <Footer
-    class={`${container} pb-8 text-sm leading-[22px] text-grey-51 md:pb-12 dark:text-grey-39`}
-  />
+    <Footer
+      class="mt-auto px-4 pt-[22px] pb-[30px] text-sm leading-[22px] text-grey-57 md:px-12 dark:text-grey-28"
+    />
+  </div>
 </Base>
+
+<script>
+  // Desktop only: on a phone, the focus would open the keyboard.
+  if (matchMedia("(min-width: 48rem)").matches) {
+    document.getElementById("landing-search")?.focus();
+  }
+</script>
