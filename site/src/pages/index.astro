@@ -140,28 +140,12 @@ const chamfer =
     </div>
 
     <header class="hidden h-[76px] items-center px-12 pt-5 md:flex">
-      <nav aria-label="Links" class="ml-auto flex items-center gap-8">
-        {
-          links.map(({ label, href }) => (
-            <a
-              href={href}
-              class:list={[
-                "text-[0.9375rem] leading-11 text-grey-57 dark:text-grey-28",
-                underline,
-                focus,
-              ]}
-            >
-              {label}
-            </a>
-          ))
-        }
-        <ThemeSelector
-          class:list={[
-            "-mx-3 grid size-11 place-items-center text-grey-57 dark:text-grey-28",
-            focus,
-          ]}
-        />
-      </nav>
+      <ThemeSelector
+        class:list={[
+          "-mx-3 ml-auto grid size-11 place-items-center text-grey-57 dark:text-grey-28",
+          focus,
+        ]}
+      />
     </header>
 
     <main
@@ -254,8 +238,37 @@ const chamfer =
       </div>
     </main>
 
+    <section aria-labelledby="elsewhere" class="mt-auto px-4 pb-3 md:px-12">
+      <h2 id="elsewhere" class="sr-only">Elsewhere on NixOS</h2>
+      <ul
+        class="flex flex-wrap gap-x-14 gap-y-2 border-t border-grey-08 pt-5 pb-2 dark:border-grey-71"
+      >
+        {
+          links.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                rel="noopener"
+                class:list={[
+                  "block py-2 text-[0.9375rem] leading-[22px]",
+                  underline,
+                  focus,
+                ]}
+              >
+                {label}
+                <span class="block font-mono text-xs leading-5 text-grey-57 dark:text-grey-28">
+                  {new URL(href).host} <span aria-hidden="true">↗</span>
+                </span>
+                <span class="sr-only"> (external site)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
     <Footer
-      class="mt-auto px-4 pt-[22px] pb-[30px] text-sm leading-[22px] text-grey-57 md:px-12 dark:text-grey-28"
+      class="px-4 pt-[22px] pb-[30px] text-sm leading-[22px] text-grey-57 md:px-12 dark:text-grey-28"
     />
   </div>
 </Base>
