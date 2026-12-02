@@ -58,7 +58,8 @@ function link(marked: boolean): (string | false)[] {
       if ("children" in node && parts) {
         return (
           <li>
-            <h2 class="px-2.5 pt-6 pb-1.5 text-grey-82 dark:text-grey-03">
+            {/* Sticky in the scrolling sidebar. The top padding keeps the stuck heading clear of the topic switcher. */}
+            <h2 class="sticky top-0 z-10 bg-grey-01 px-2.5 pt-6 pb-1.5 text-grey-82 dark:bg-grey-87 dark:text-grey-03">
               {node.label}
             </h2>
             <Astro.self nodes={node.children} current={current} />
