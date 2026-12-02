@@ -155,7 +155,8 @@ const chamfer =
         <div class="mb-12">
           <Search hero id="landing-search" />
           <nav aria-label="Search tools">
-            <ul class="mt-2 flex flex-wrap gap-x-7">
+            {/* 24px in, like the text in the search field and the cards. */}
+            <ul class="mt-2 flex flex-wrap gap-x-7 px-6">
               {
                 searchTools.map(({ label, href }) => (
                   <li>
