@@ -25,7 +25,8 @@ const listId = `${id}-list`;
 // The border grows from 1px to 2px on focus: the outline covers the border.
 const field = hero
   ? [
-      "h-14 w-full border border-grey-39 bg-white pr-14 pl-5 text-lg text-grey-78",
+      // 1px border + 23px: the text starts 24px in, like the text on the landing cards.
+      "h-14 w-full border border-grey-39 bg-white pr-14 pl-[23px] text-lg text-grey-78",
       "placeholder:text-grey-51 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-05",
       "dark:border-grey-51 dark:bg-grey-87 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
     ]
