@@ -2,7 +2,7 @@
 import Head from "../components/Head.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Footer from "../components/Footer.astro";
-import Skyline from "../assets/landing/skyline-low.svg";
+import Floor from "../assets/floor.svg";
 
 // `full`: the page fills the width and brings its own footer.
 const { title, description, sidebar = true, full = false } = Astro.props;
@@ -35,10 +35,10 @@ const { title, description, sidebar = true, full = false } = Astro.props;
             */}
             <div
               aria-hidden="true"
-              class="pointer-events-none absolute bottom-0 left-0 -right-4 -z-10 hidden h-24 overflow-hidden
+              class="pointer-events-none absolute bottom-0 left-0 -right-4 -z-10 hidden h-14 overflow-hidden
                 md:col-start-2 md:-col-end-1 md:block dark:opacity-15"
             >
-              <Skyline class="absolute bottom-0 left-1/2 max-w-none -translate-x-1/2" />
+              <Floor class="absolute bottom-0 left-0 max-w-none" />
             </div>
           </div>
         </>
