@@ -21,24 +21,31 @@ const { title, description, sidebar = true, full = false } = Astro.props;
         <>
           <slot name="nav" />
           <div
-            class="px-4 flex-grow gap-x-4 relative isolate
+            class="px-4 flex-grow gap-x-4 relative
               md:grid md:grid-cols-[2fr_5fr] md:grid-rows-[1fr_auto] lg:grid-cols-page"
           >
-            <section class="hidden md:block md:row-span-2">
-              {sidebar && <Sidebar class="pt-4 md:sticky md:top-0 md:h-dvh" />}
+            {/*
+              The sidebar spans the footer row, so it stays in place to the
+              end of the page. It sits in front of the footer and stops 40px
+              above it, the gap between the topic switcher and the text of a
+              stuck part heading (16px list margin + 24px heading padding):
+              3.5rem footer + 2.5rem.
+            */}
+            <section class="relative z-10 hidden md:col-start-1 md:row-span-2 md:row-start-1 md:block">
+              {sidebar && (
+                <Sidebar class="pt-4 md:sticky md:top-0 md:h-[calc(100dvh-6rem)]" />
+              )}
             </section>
             <slot />
-            <Footer class="mx-auto mt-8 w-full max-w-measure py-4 md:col-start-2" />
-            {/*
-              Absolute, so it takes no grid cell from the other columns. Its
-              grid area runs from the sidebar to the edge of the window.
-            */}
-            <div
-              aria-hidden="true"
-              class="pointer-events-none absolute bottom-0 left-0 -right-4 -z-10 hidden h-14 overflow-hidden
-                md:col-start-2 md:-col-end-1 md:block dark:opacity-15"
-            >
-              <Floor class="absolute bottom-0 left-0 max-w-none" />
+            {/* 3.5rem high on desktop: 2 × 16px padding and a 24px line. The floor fills it from the top. */}
+            <div class="relative isolate -mx-4 mt-8 overflow-hidden md:col-span-full md:row-start-2">
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 dark:opacity-15"
+              >
+                <Floor class="absolute top-0 left-0 max-w-none" />
+              </div>
+              <Footer class="px-4 py-4 leading-6 md:px-6" />
             </div>
           </div>
         </>
