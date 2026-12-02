@@ -53,8 +53,11 @@ const {
       <slot />
     </article>
   </main>
-  <section class="hidden lg:block lg:row-span-2">
-    <div class="sticky top-0 flex max-h-dvh flex-col">
+  {/* Like the sidebar: in front of the footer, 8px above it. */}
+  <section
+    class="relative z-10 hidden lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block"
+  >
+    <div class="sticky top-0 flex max-h-[calc(100dvh-4rem)] flex-col">
       <!--The row must have the same height as the breadcrumb bar -->
       <div class="flex h-14 shrink-0 items-center gap-x-4">
         <Search class="min-w-0 flex-1" page={searchPage} />
