@@ -123,25 +123,15 @@ const chamfer =
 
   <MobileNav home crumbs={[]} headings={[]} search />
 
-  <div class="relative isolate flex flex-1 flex-col overflow-hidden">
+  <div class="relative isolate flex flex-1 flex-col">
+    {/* Fixed: the shape stays in view and drifts up slower than the page. */}
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 -z-10 hidden md:block"
+      class="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden md:block"
     >
       <LambdaFacets
-        class="absolute top-10 left-[calc(100%-330px)] size-[880px] max-w-none dark:opacity-5"
+        class="landing-drift absolute top-10 left-[max(calc(100%-330px),calc(50%+330px))] size-[880px] max-w-none dark:opacity-5"
       />
-      {/* Hairlines at 60° and 30°, a hint of the snowflake. */}
-      <svg
-        width="1440"
-        height="900"
-        viewBox="0 0 1440 900"
-        class="absolute top-0 left-0 max-w-none stroke-[#dce6f6] dark:opacity-15"
-      >
-        <line x1="30" y1="900" x2="340" y2="363.1"></line>
-        <line x1="30" y1="900" x2="289.8" y2="750"></line>
-        <line x1="200" y1="930" x2="410" y2="566.3"></line>
-      </svg>
     </div>
 
     <header class="hidden h-[76px] items-center px-12 pt-5 md:flex">
@@ -268,7 +258,11 @@ const chamfer =
       </div>
     </main>
 
-    <section aria-labelledby="elsewhere" class="mt-auto px-4 pb-3 md:px-12">
+    {/* The bottom padding keeps the links clear of the fixed footer. */}
+    <section
+      aria-labelledby="elsewhere"
+      class="mt-auto px-4 pb-3 md:px-12 md:pb-[68px]"
+    >
       <h2 id="elsewhere" class="sr-only">Elsewhere on NixOS</h2>
       <ul
         class="flex flex-wrap gap-x-14 gap-y-2 border-t border-grey-08 pt-5 pb-2 dark:border-grey-71"
@@ -298,7 +292,7 @@ const chamfer =
     </section>
 
     <Footer
-      class="px-4 pt-[22px] pb-[30px] text-sm leading-[22px] text-grey-57 md:px-12 dark:text-grey-28"
+      class="px-4 pt-[22px] pb-[30px] text-sm leading-[22px] text-grey-57 md:fixed md:inset-x-0 md:bottom-0 md:z-20 md:h-14 md:items-center md:border-t md:border-grey-08 md:bg-grey-01 md:px-12 md:py-0 dark:text-grey-28 md:dark:border-grey-71 md:dark:bg-grey-87"
     />
   </div>
 </Base>
@@ -309,3 +303,20 @@ const chamfer =
     document.getElementById("landing-search")?.focus();
   }
 </script>
+
+<style is:global>
+  /* Parallax: the shape moves up 40px over the whole scroll. */
+  @keyframes landing-drift {
+    to {
+      transform: translateY(-40px);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-drift {
+        animation: landing-drift linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+</style>
