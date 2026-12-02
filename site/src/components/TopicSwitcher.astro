@@ -14,12 +14,14 @@ const current = currentPath(Astro.url);
         rel={external ? "noopener" : undefined}
         class:list={[
           "flex items-center gap-1 px-2.5 py-3 text-sm leading-5",
-          "decoration-[1.5px] underline-offset-[5px] hover:underline",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-05 dark:focus-visible:outline-blue-65",
+          // Hover: the current manual stays as it is, another manual gets a
+          // pale fill, and the external Nix link gets an underline.
           active
             ? "bg-blue-15 font-medium text-white dark:bg-blue-65 dark:text-grey-87"
-            : "text-grey-78 dark:text-grey-08",
-          external && "ml-auto",
+            : external
+              ? "ml-auto text-grey-78 decoration-[1.5px] underline-offset-[5px] hover:underline dark:text-grey-08"
+              : "text-grey-78 hover:bg-grey-05 dark:text-grey-08 dark:hover:bg-grey-78",
         ]}
       >
         {label}
