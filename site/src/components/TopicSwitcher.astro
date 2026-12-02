@@ -1,0 +1,37 @@
+---
+import { currentPath, topics } from "../lib/navigation";
+
+const current = currentPath(Astro.url);
+---
+
+<nav aria-label="Manuals" class:list={[Astro.props.class, "flex gap-1"]}>
+  {
+    topics(current).map(({ label, href, active, external }) => (
+      <a
+        href={href}
+        aria-current={active ? "true" : undefined}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener" : undefined}
+        class:list={[
+          "flex items-center gap-1 px-2.5 py-3 text-sm leading-5",
+          "decoration-[1.5px] underline-offset-[5px] hover:underline",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-05 dark:focus-visible:outline-blue-65",
+          active
+            ? "bg-blue-15 font-medium text-white dark:bg-blue-65 dark:text-grey-87"
+            : "text-grey-78 dark:text-grey-08",
+          external && "ml-auto",
+        ]}
+      >
+        {label}
+        {external && (
+          <>
+            <span aria-hidden="true" class="text-blue-15 dark:text-blue-65">
+              ↗
+            </span>
+            <span class="sr-only"> (external site, opens in a new tab)</span>
+          </>
+        )}
+      </a>
+    ))
+  }
+</nav>

@@ -1,9 +1,9 @@
 ---
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ExternalLink from "@lucide/astro/icons/external-link";
 import NixpkgsNavTree from "./NixpkgsNavTree.astro";
+import TopicSwitcher from "./TopicSwitcher.astro";
 import { findCollection, loadDocIndex, MANUALS } from "../lib/nixpkgs-doc";
-import { currentPath, manualOf, topics } from "../lib/navigation";
+import { currentPath, manualOf } from "../lib/navigation";
 
 const current = currentPath(Astro.url);
 const manual = manualOf(current);
@@ -13,48 +13,7 @@ const collection = tree && findCollection(tree, current);
 ---
 
 <nav class:list={[Astro.props.class, "flex flex-col"]}>
-  <ul
-    id="section-nav"
-    aria-label="Topic"
-    class="grid shrink-0 grid-cols-3 gap-0.5 bg-grey-05 p-[3px] dark:bg-grey-78"
-  >
-    {
-      topics(current).map(({ label, href, active, external }) => (
-        <li>
-          <a
-            href={href}
-            aria-current={active ? "true" : undefined}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noopener" : undefined}
-            aria-label={
-              external
-                ? `${label} manual, opens nix.dev in a new tab`
-                : undefined
-            }
-            class:list={[
-              "flex h-9 items-center justify-center gap-[5px] text-[0.9375rem]",
-              "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65",
-              active
-                ? "bg-blue-70 text-grey-82 dark:bg-blue-65 dark:text-grey-87"
-                : external
-                  ? "bg-blue-05 text-grey-01 hover:opacity-80"
-                  : "text-grey-71 hover:opacity-80 dark:text-grey-17",
-            ]}
-          >
-            {label}
-            {external && (
-              <ExternalLink
-                size={13}
-                stroke-width={2.2}
-                aria-hidden="true"
-                class="shrink-0"
-              />
-            )}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <TopicSwitcher class="shrink-0" />
   {
     tree && (
       <div

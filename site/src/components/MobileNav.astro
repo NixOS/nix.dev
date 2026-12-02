@@ -1,15 +1,15 @@
 ---
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import ExternalLink from "@lucide/astro/icons/external-link";
 import Menu from "@lucide/astro/icons/menu";
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
 import MobileNavTree from "./MobileNavTree.astro";
 import ThemeSelector from "./ThemeSelector.astro";
 import Search from "./Search.astro";
+import TopicSwitcher from "./TopicSwitcher.astro";
 import NixSnowflake from "../assets/nix-snowflake.svg";
 import { loadDocIndex } from "../lib/nixpkgs-doc";
-import { currentPath, manualOf, topics } from "../lib/navigation";
+import { currentPath, manualOf } from "../lib/navigation";
 import { config } from "../site.config.ts";
 
 interface Props {
@@ -80,36 +80,7 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
           : "fixed top-13 bottom-0",
       ]}
     >
-      <ul aria-label="Topic" class="flex gap-7 px-4 pt-1 pb-2">
-        {
-          topics(current).map(({ label, href, active, external }) => (
-            <li>
-              <a
-                href={href}
-                aria-current={active ? "true" : undefined}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener" : undefined}
-                aria-label={
-                  external
-                    ? `${label} manual, opens nix.dev in a new tab`
-                    : undefined
-                }
-                class:list={[
-                  "flex min-h-11 items-center gap-1",
-                  active
-                    ? "font-semibold text-blue-15 dark:text-blue-65"
-                    : muted,
-                ]}
-              >
-                {label}
-                {external && (
-                  <ExternalLink size={14} aria-hidden="true" class="shrink-0" />
-                )}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <TopicSwitcher class="px-4 pt-1 pb-2" />
       {tree && <MobileNavTree nodes={tree} current={current} />}
     </nav>
   </details>
