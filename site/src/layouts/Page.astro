@@ -53,15 +53,29 @@ const {
       <slot />
     </article>
   </main>
-  {/* Like the sidebar: in front of the footer, 8px above it. */}
+  {
+    /*
+    Like the sidebar: in front of the footer, 8px above it.
+    `--rail-shift` moves the rail to 36px from the content. The content is
+    centered in the 3fr column, which is 300% of this 1fr column, and is at
+    most measure wide. The grid gap is 1rem, so 1.25rem more leaves 36px.
+    When the rail moves right, it gets narrower by the same amount, so it
+    stays inside the page.
+  */
+  }
   <section
-    class="relative z-10 hidden lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block"
+    class="relative z-10 hidden [--rail-shift:calc((min(300%,var(--container-measure))-300%)/2+1.25rem)] lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:left-(--rail-shift) lg:w-[calc(100%-max(var(--rail-shift),0px))] lg:block"
   >
     <div class="sticky top-0 flex max-h-[calc(100dvh-4rem)] flex-col">
       <!--The row must have the same height as the breadcrumb bar -->
       <div class="flex h-14 shrink-0 items-center gap-x-4">
         <Search class="min-w-0 flex-1" page={searchPage} />
-        <ThemeSelector />
+        {
+          /* Moved back when the rail moves left, so it stays at the right edge of the page. */
+        }
+        <ThemeSelector
+          class="relative left-[calc(-1*min(var(--rail-shift),0px))]"
+        />
       </div>
       {
         toc && headings.length !== 0 && (
