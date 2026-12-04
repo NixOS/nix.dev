@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import CornerDownLeft from "@lucide/astro/icons/corner-down-left";
 import SearchIcon from "@lucide/astro/icons/search";
+import X from "@lucide/astro/icons/x";
 
 interface Props {
   class?: string;
@@ -22,32 +23,36 @@ const {
 } = Astro.props;
 const listId = `${id}-list`;
 
-// The border grows from 1px to 2px on focus: the outline covers the border.
-const field = hero
-  ? [
-      // 1px border + 23px: the text starts 24px in, like the text on the landing cards.
-      "h-14 w-full border border-grey-39 bg-white pr-14 pl-[23px] text-lg text-grey-78",
-      "placeholder:text-grey-51 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-05",
-      "dark:border-grey-51 dark:bg-grey-87 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
-    ]
-  : [
-      "h-9 w-full bg-grey-02 px-3 text-[0.9375rem] text-grey-79",
-      "placeholder:text-grey-57 focus:outline-2 focus:outline-blue-15",
-      "dark:bg-grey-81 dark:text-grey-08 dark:placeholder:text-grey-28 dark:focus:outline-blue-65",
-    ];
-
-const keyBase = [
-  "inline-block min-w-[1.7em] px-[0.42em] text-center align-[0.06em]",
-  "font-sans text-[0.8em] leading-[1.65] font-medium",
+// The hero has its own field. Its border grows from 1px to 2px on focus: the
+// outline covers the border. The other fields are a box with a border that
+// gets thicker on hover and an outline on focus.
+const heroField = [
+  // 1px border + 23px: the text starts 24px in, like the text on the landing cards.
+  "h-14 w-full border border-grey-39 bg-white pr-14 pl-[23px] text-lg text-grey-78",
+  "placeholder:text-grey-51 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-05",
+  "dark:border-grey-51 dark:bg-grey-87 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
 ];
 
-const key = [
-  keyBase,
-  "bg-grey-01 text-grey-57 dark:bg-grey-87 dark:text-grey-28",
+// `not-focus-within:` on hover: with focus, the outline replaces the hover border.
+const box = [
+  "flex h-11 min-w-0 items-center gap-3 border border-grey-48 bg-white px-4",
+  "not-focus-within:hover:border-blue-35 not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-35)]",
+  "focus-within:border-blue-05 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-05",
+  "dark:border-grey-51 dark:bg-grey-81 dark:focus-within:border-blue-65 dark:focus-within:outline-blue-65",
+  "dark:not-focus-within:hover:border-blue-65 dark:not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-65)]",
 ];
+
+// 16px text: iOS zooms into a field with smaller text. `w-0`: the input has
+// a default width, which would otherwise widen the column around the field.
+// The browser's clear button is hidden.
+const boxInput =
+  "w-0 min-w-0 flex-1 bg-transparent text-base leading-6 text-grey-78 outline-none placeholder:text-grey-57 dark:text-grey-08 dark:placeholder:text-grey-28 [&::-webkit-search-cancel-button]:hidden";
+
+const boxIcon = "shrink-0 text-blue-15 dark:text-blue-65";
 
 const pageKey = [
-  keyBase,
+  "inline-block min-w-[1.7em] px-[0.42em] text-center align-[0.06em]",
+  "font-sans text-[0.8em] leading-[1.65] font-medium",
   "bg-grey-05 text-grey-79 dark:bg-grey-71 dark:text-grey-08",
 ];
 
@@ -67,17 +72,46 @@ const form: HTMLAttributes<"form"> = hero
 ---
 
 <Root
-  class:list={[Astro.props.class, overlay ? "flex flex-col" : "relative"]}
+  class:list={[
+    Astro.props.class,
+    overlay ? "flex flex-col" : "relative",
+    !overlay && !hero && "@container",
+  ]}
   data-search-dropdown={page ? undefined : overlay ? "overlay" : ""}
   {...form}
 >
   {
-    overlay ? (
-      <div class="flex h-13 shrink-0 items-center gap-2 px-4">
-        <label class="flex h-10 min-w-0 flex-1 items-center gap-2 bg-grey-05 px-3 text-grey-51 focus-within:outline-2 focus-within:outline-blue-15 dark:bg-grey-78 dark:text-grey-39 dark:focus-within:outline-blue-65">
-          <SearchIcon size={18} aria-hidden="true" class="shrink-0" />
-          <span class="sr-only">Search the docs</span>
-          {/* 16px text: iOS zooms into a field with smaller text. */}
+    hero ? (
+      <>
+        <label for={id} class="sr-only">
+          Search the docs
+        </label>
+        <input
+          id={id}
+          name="q"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search the documentation"
+          data-search-field
+          class:list={[heroField, "peer"]}
+          {...input}
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          class="absolute inset-y-0 right-0 grid w-14 cursor-pointer place-items-center text-blue-15 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-blue-05 dark:text-blue-65 dark:focus-visible:outline-blue-65"
+        >
+          <SearchIcon size={22} stroke-width={1.75} aria-hidden="true" />
+        </button>
+      </>
+    ) : (
+      <div class:list={overlay && "flex h-13 shrink-0 items-center gap-2 px-4"}>
+        <div class:list={[box, "group", overlay && "flex-1"]}>
+          <SearchIcon size={20} aria-hidden="true" class={boxIcon} />
+          <label for={id} class="sr-only">
+            Search the docs
+          </label>
           <input
             id={id}
             type="search"
@@ -86,53 +120,38 @@ const form: HTMLAttributes<"form"> = hero
             enterkeyhint="search"
             placeholder="Search the docs"
             data-search-field
-            class="min-w-0 flex-1 bg-transparent text-base text-grey-79 outline-none placeholder:text-grey-51 dark:text-grey-08 dark:placeholder:text-grey-39"
+            class={boxInput}
             {...input}
           />
-        </label>
-        <slot />
-      </div>
-    ) : (
-      <>
-        <label for={id} class="sr-only">
-          Search the docs
-        </label>
-        <input
-          id={id}
-          name={hero ? "q" : undefined}
-          type="search"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder={hero ? "Search the documentation" : "Search the docs"}
-          data-search-field
-          class:list={[field, "peer"]}
-          {...input}
-        />
-        {hero ? (
+          {
+            /*
+              Hidden with a term in the field, on phones, which have no
+              keyboard, and when the field is too narrow for the placeholder
+              and the keys. The overlay is only on phones.
+            */
+            !overlay && (
+              <kbd
+                hidden
+                aria-hidden="true"
+                data-search-keys
+                class="border border-grey-14 bg-grey-02 px-2 py-0.5 font-sans text-sm leading-5 whitespace-nowrap text-grey-57 group-has-[input:not(:placeholder-shown)]:hidden max-md:hidden @max-[17rem]:hidden dark:border-grey-64 dark:bg-grey-87 dark:text-grey-28"
+              >
+                <span data-modifier>Ctrl</span> K
+              </kbd>
+            )
+          }
+          {/* Shown with a term in the field. 44px square, flush with the right border. */}
           <button
-            type="submit"
-            aria-label="Search"
-            class="absolute inset-y-0 right-0 grid w-14 cursor-pointer place-items-center text-blue-15 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-blue-05 dark:text-blue-65 dark:focus-visible:outline-blue-65"
+            type="button"
+            aria-label="Clear search"
+            data-search-clear
+            class="-mr-4 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center text-grey-57 group-has-[input:placeholder-shown]:hidden hover:text-blue-35 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-blue-05 dark:text-grey-28 dark:hover:text-blue-65 dark:focus-visible:outline-blue-65"
           >
-            <SearchIcon size={22} stroke-width={1.75} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
-        ) : (
-          <span
-            hidden
-            aria-hidden="true"
-            data-search-keys
-            class="pointer-events-none invisible absolute top-1/2 right-2 -translate-y-1/2 text-[0.9375rem] leading-none whitespace-nowrap peer-[:placeholder-shown:not(:focus)]:visible"
-          >
-            <kbd data-modifier class:list={key}>
-              Ctrl
-            </kbd>
-            <span class="mx-[0.2em] text-[0.8em] text-grey-57 dark:text-grey-28">
-              +
-            </span>
-            <kbd class:list={key}>K</kbd>
-          </span>
-        )}
-      </>
+        </div>
+        {overlay && <slot />}
+      </div>
     )
   }
   {
@@ -220,6 +239,15 @@ const form: HTMLAttributes<"form"> = hero
   ];
   for (const field of fields) {
     field.setAttribute("aria-keyshortcuts", mac ? "Meta+K" : "Control+K");
+    // The clear button empties the field, closes the results through the
+    // input event and puts the focus back in the field.
+    field
+      .parentElement!.querySelector("[data-search-clear]")
+      ?.addEventListener("click", () => {
+        field.value = "";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.focus();
+      });
     const keys =
       field.parentElement!.querySelector<HTMLElement>("[data-search-keys]");
     if (!keys) continue;
