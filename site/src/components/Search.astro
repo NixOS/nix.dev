@@ -1,8 +1,8 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import CornerDownLeft from "@lucide/astro/icons/corner-down-left";
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
+import SearchFullLists from "./SearchFullLists.astro";
 
 interface Props {
   class?: string;
@@ -34,12 +34,16 @@ const heroField = [
 ];
 
 // `not-focus-within:` on hover: with focus, the outline replaces the hover border.
+// While the results show, the field and the results form 1 box: the border
+// is 2px and the outline is gone. The overlay always shows them this way.
 const box = [
   "flex h-11 min-w-0 items-center gap-3 border border-grey-48 bg-white px-4",
   "not-focus-within:hover:border-blue-35 not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-35)]",
   "focus-within:border-blue-05 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-05",
+  "group-data-open/search:border-blue-05! group-data-open/search:shadow-[inset_0_0_0_1px_var(--color-blue-05)]! group-data-open/search:outline-none!",
   "dark:border-grey-51 dark:bg-grey-81 dark:focus-within:border-blue-65 dark:focus-within:outline-blue-65",
   "dark:not-focus-within:hover:border-blue-65 dark:not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-65)]",
+  "dark:group-data-open/search:border-blue-65! dark:group-data-open/search:shadow-[inset_0_0_0_1px_var(--color-blue-65)]!",
 ];
 
 // 16px text: iOS zooms into a field with smaller text. `w-0`: the input has
@@ -50,11 +54,7 @@ const boxInput =
 
 const boxIcon = "shrink-0 text-blue-15 dark:text-blue-65";
 
-const pageKey = [
-  "inline-block min-w-[1.7em] px-[0.42em] text-center align-[0.06em]",
-  "font-sans text-[0.8em] leading-[1.65] font-medium",
-  "bg-grey-05 text-grey-79 dark:bg-grey-71 dark:text-grey-08",
-];
+const underline = "decoration-[1.5px] underline-offset-4 hover:underline";
 
 const input: HTMLAttributes<"input"> = page
   ? { "aria-controls": "search-results" }
@@ -71,13 +71,21 @@ const form: HTMLAttributes<"form"> = hero
   : {};
 ---
 
+{
+  /*
+    `data-open`: the results show. The overlay always has it: it fills the
+    screen with the field and the results.
+  */
+}
 <Root
   class:list={[
     Astro.props.class,
+    "group/search",
     overlay ? "flex flex-col" : "relative",
     !overlay && !hero && "@container",
   ]}
   data-search-dropdown={page ? undefined : overlay ? "overlay" : ""}
+  data-open={overlay ? "" : undefined}
   {...form}
 >
   {
@@ -106,7 +114,11 @@ const form: HTMLAttributes<"form"> = hero
         </button>
       </>
     ) : (
-      <div class:list={overlay && "flex h-13 shrink-0 items-center gap-2 px-4"}>
+      <div
+        class:list={[
+          overlay && "flex shrink-0 items-center gap-2 pt-4 pr-2 pb-3 pl-4",
+        ]}
+      >
         <div class:list={[box, "group", overlay && "flex-1"]}>
           <SearchIcon size={20} aria-hidden="true" class={boxIcon} />
           <label for={id} class="sr-only">
@@ -155,59 +167,66 @@ const form: HTMLAttributes<"form"> = hero
     )
   }
   {
+    overlay && (
+      <div class="flex-1 bg-white p-4 group-has-[input:not(:placeholder-shown)]/search:hidden dark:bg-grey-81">
+        <p class="text-base leading-6 text-grey-78 dark:text-grey-08">
+          Search the manuals
+        </p>
+        <p class="mt-1 mb-2 text-sm leading-5 text-grey-57 dark:text-grey-28">
+          Type a topic, or search the full lists:
+        </p>
+        <SearchFullLists />
+      </div>
+    )
+  }
+  {
     !page && (
       <div
         hidden
         data-popup
         class:list={
           overlay
-            ? "flex min-h-0 flex-1 flex-col"
-            : "absolute top-full right-0 z-20 mt-1 flex max-h-[calc(100dvh-5rem)] w-[max(100%,28.75rem)] max-w-[calc(100vw-2rem)] flex-col border border-grey-22 bg-grey-01 dark:border-grey-64 dark:bg-grey-87"
+            ? "flex min-h-0 flex-1 flex-col bg-white dark:bg-grey-81"
+            : // -mt-px: the top border lies on the bottom border of the field.
+              "absolute top-full right-0 z-20 -mt-px flex max-h-[calc(100dvh-5rem)] w-[max(100%,22.5rem)] max-w-[calc(100vw-2rem)] flex-col border border-blue-05 bg-white dark:border-blue-65 dark:bg-grey-81"
         }
       >
-        {overlay ? (
+        <div
+          hidden
+          data-summary
+          class="flex h-11 shrink-0 items-center justify-between gap-4 px-4 text-sm leading-5 text-grey-57 dark:text-grey-28"
+        >
+          <span role="status" data-count />
           <a
-            hidden
-            data-summary
             data-all
-            class="flex min-h-12 shrink-0 items-center justify-between gap-4 bg-grey-05 px-4 text-[0.9375rem] text-blue-15 dark:bg-grey-78 dark:text-blue-65"
+            class:list={[
+              // Focus ring like the clear button: 2px, 4px around the text.
+              "-mr-3 flex h-11 items-center px-3 text-blue-15 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-blue-05 dark:text-blue-65 dark:focus-visible:outline-blue-65",
+              underline,
+            ]}
           >
-            <span data-count />
-            <CornerDownLeft size={18} aria-hidden="true" class="shrink-0" />
+            Refine search
           </a>
-        ) : (
-          <div
-            hidden
-            data-summary
-            class="flex shrink-0 items-baseline justify-between gap-4 px-3.5 pt-2.5 pb-1 text-sm"
-          >
-            <span data-count class="text-grey-57 dark:text-grey-28" />
-            <a
-              data-all
-              class="text-blue-15 underline-offset-3 hover:text-blue-05 hover:underline dark:text-blue-65 dark:hover:text-blue-80"
-            >
-              Refine search{" "}
-              <kbd aria-hidden="true" class:list={pageKey}>
-                ⏎
-              </kbd>
-            </a>
-          </div>
-        )}
+        </div>
+        {/* tabindex: browsers put a scroll box in the tab order. Tab goes to the rows. */}
         <div
           data-scroller
-          class:list={[
-            "min-h-0 overflow-y-auto overscroll-contain",
-            overlay &&
-              "[&>p]:px-4 [&>[role=listbox]>a]:px-4 [&>[role=listbox]>a]:py-3",
-          ]}
+          tabindex="-1"
+          class="min-h-0 overflow-y-auto overscroll-contain outline-none"
         >
           <div id={listId} role="listbox" aria-label="Search results" />
           <div data-sentinel aria-hidden="true" />
-          <p
-            hidden
-            data-message
-            class="px-3.5 py-3 text-sm text-grey-57 dark:text-grey-28"
-          />
+          <div hidden data-empty class="p-4">
+            <p
+              role="status"
+              data-message
+              class="text-base leading-6 text-grey-78 dark:text-grey-08"
+            />
+            <p class="mt-1 mb-2 text-sm leading-5 text-grey-57 dark:text-grey-28">
+              Try fewer words, or search the full lists:
+            </p>
+            <SearchFullLists />
+          </div>
         </div>
       </div>
     )
@@ -279,28 +298,35 @@ const form: HTMLAttributes<"form"> = hero
     field.select();
   });
 
+  // Arrow keys select a row, Tab focuses it: both tint it in blue.
   const option = (hit: Hit, id: string) => {
     const row = element(
       "a",
-      "group block px-3.5 py-2.5 hover:not-aria-selected:bg-grey-05 aria-selected:bg-blue-15 dark:hover:not-aria-selected:bg-grey-71 dark:aria-selected:bg-blue-65",
+      "group block min-h-11 px-4 py-3 outline-none aria-selected:bg-blue-15 focus-visible:bg-blue-15 dark:aria-selected:bg-blue-65 dark:focus-visible:bg-blue-65",
     );
     row.id = id;
     row.href = hit.url;
-    row.tabIndex = -1;
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", "false");
 
     const title = element(
       "span",
-      "text-base leading-[22px] text-blue-15 group-aria-selected:text-grey-01 dark:text-blue-65 dark:group-aria-selected:text-grey-87",
+      "text-base leading-6 font-medium text-blue-15 decoration-[1.5px] underline-offset-4 group-hover:underline group-aria-selected:text-white group-aria-selected:no-underline! group-focus-visible:text-white group-focus-visible:no-underline! dark:text-blue-65 dark:group-aria-selected:text-grey-87 dark:group-focus-visible:text-grey-87",
       hit.title,
     );
-    const [head, excerpt] = hitParts(hit, row, title, {
-      category:
-        "ml-2 text-[0.8125rem] text-grey-57 group-aria-selected:text-grey-01 dark:text-grey-28 dark:group-aria-selected:text-grey-87",
-      excerpt:
-        "mt-0.5 line-clamp-2 text-sm leading-5 text-grey-62 group-aria-selected:text-grey-01 dark:text-grey-17 dark:group-aria-selected:text-grey-87",
-    });
+    const selected =
+      "text-grey-57 group-aria-selected:text-grey-05 group-focus-visible:text-grey-05 dark:text-grey-28 dark:group-aria-selected:text-grey-87 dark:group-focus-visible:text-grey-87";
+    const [head, excerpt] = hitParts(
+      hit,
+      row,
+      title,
+      {
+        head: "flex items-baseline gap-2",
+        category: `text-sm leading-5 ${selected}`,
+        excerpt: `mt-1 line-clamp-2 text-sm leading-5 [&_mark]:px-0.5 ${selected}`,
+      },
+      true,
+    );
     row.append(head, excerpt);
     return row;
   };
@@ -313,6 +339,7 @@ const form: HTMLAttributes<"form"> = hero
     const scroller = root.querySelector<HTMLElement>("[data-scroller]")!;
     const list = root.querySelector<HTMLElement>("[role=listbox]")!;
     const sentinel = root.querySelector<HTMLElement>("[data-sentinel]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
     const message = root.querySelector<HTMLElement>("[data-message]")!;
     const summary = root.querySelector<HTMLElement>("[data-summary]")!;
     const count = root.querySelector<HTMLElement>("[data-count]")!;
@@ -338,6 +365,7 @@ const form: HTMLAttributes<"form"> = hero
     const open = (value: boolean) => {
       popup.hidden = !value;
       field.setAttribute("aria-expanded", String(value));
+      if (!overlay) root.toggleAttribute("data-open", value);
     };
 
     const more = () => results !== undefined && rows.length < results.matches;
@@ -390,13 +418,10 @@ const form: HTMLAttributes<"form"> = hero
       list.replaceChildren(...rows);
       scroller.scrollTop = 0;
       const total = next?.total ?? 0;
-      message.hidden = total !== 0;
+      empty.hidden = total !== 0;
       message.textContent = `No results for ${quoted(value)}`;
       summary.hidden = total === 0;
-      const noun = total === 1 ? "result" : "results";
-      count.textContent = overlay
-        ? `See all ${total} ${noun} for ${quoted(value)}`
-        : `${total} ${noun}`;
+      count.textContent = `${total} ${total === 1 ? "result" : "results"}`;
       all.href = searchPageUrl(value);
       shown = value;
       open(overlay || document.activeElement === field);
@@ -430,7 +455,11 @@ const form: HTMLAttributes<"form"> = hero
       else now(term());
     });
 
-    if (!overlay) field.addEventListener("blur", () => open(false));
+    // The results close when the focus leaves the field and the results.
+    if (!overlay)
+      root.addEventListener("focusout", (event) => {
+        if (!root.contains(event.relatedTarget as Node | null)) open(false);
+      });
 
     // Keep the focus in the field when a row is clicked.
     popup.addEventListener("mousedown", (event) => event.preventDefault());

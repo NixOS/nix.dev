@@ -138,17 +138,28 @@ export const displayUrl = (url: string): string =>
   url.replace(/^https?:\/\//, "");
 
 /**
- * Mark a link to another site like the sidebar does: open it in a new tab,
- * put the Lucide external-link icon after `label`, and tell screen readers.
+ * Mark a link to another site: open it in a new tab, put a marker after
+ * `label`, and tell screen readers. The marker is the Lucide external-link
+ * icon, as in the sidebar, or with `arrow` the "↗" of the search dropdown.
  */
-function markExternal(link: HTMLAnchorElement, label: HTMLElement) {
+function markExternal(
+  link: HTMLAnchorElement,
+  label: HTMLElement,
+  arrow: boolean,
+) {
   link.target = "_blank";
   link.rel = "noopener";
-  label.insertAdjacentHTML(
-    "beforeend",
-    // Lucide external-link, as in the sidebar: 13px, stroke width 2.2.
-    '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ml-[5px] inline-block align-baseline"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
-  );
+  if (arrow) {
+    const marker = element("span", "", "↗");
+    marker.setAttribute("aria-hidden", "true");
+    label.append(" ", marker);
+  } else {
+    label.insertAdjacentHTML(
+      "beforeend",
+      // Lucide external-link, as in the sidebar: 13px, stroke width 2.2.
+      '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ml-[5px] inline-block align-baseline"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    );
+  }
   const note = document.createElement("span");
   note.className = "sr-only";
   note.textContent = `, opens ${new URL(link.href).host} in a new tab`;
@@ -170,17 +181,20 @@ export const element = <K extends keyof HTMLElementTagNameMap>(
 /**
  * Render the parts that the dropdown and the search page share: the head with
  * the title and the category, and the excerpt. `link` is the anchor of the
- * result. `title` holds the title text.
+ * result. `title` holds the title text. A result on another site gets a
+ * marker after the title, or with `arrow` after the category.
  */
 export function hitParts(
   hit: Hit,
   link: HTMLAnchorElement,
   title: HTMLElement,
-  classes: { category: string; excerpt: string },
+  classes: { head?: string; category: string; excerpt: string },
+  arrow = false,
 ): [head: HTMLElement, excerpt: HTMLElement] {
-  if (isExternal(hit.url)) markExternal(link, title);
-  const head = element("div", "");
-  head.append(title, element("span", classes.category, hit.category));
+  const category = element("span", classes.category, hit.category);
+  if (isExternal(hit.url)) markExternal(link, arrow ? category : title, arrow);
+  const head = element("div", classes.head ?? "");
+  head.append(title, category);
   const excerpt = element("div", `${classes.excerpt} ${MARK}`);
   excerpt.innerHTML = hit.excerpt;
   return [head, excerpt];

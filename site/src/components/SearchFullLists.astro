@@ -1,0 +1,28 @@
+---
+// Links to the full package and option search, for when the manuals do not
+// have the answer.
+const lists = [
+  { label: "Packages", href: "https://search.nixos.org/packages" },
+  { label: "Options", href: "https://search.nixos.org/options" },
+];
+---
+
+<ul>
+  {
+    lists.map(({ label, href }) => (
+      <li>
+        <a
+          href={href}
+          rel="noopener"
+          class="flex min-h-11 items-baseline gap-2 py-2.5 text-base leading-6 text-grey-78 decoration-[1.5px] underline-offset-4 hover:underline dark:text-grey-08"
+        >
+          {label}
+          <span class="text-sm leading-5 text-grey-57 dark:text-grey-28">
+            search.nixos.org <span aria-hidden="true">↗</span>
+            <span class="sr-only"> (external site)</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
