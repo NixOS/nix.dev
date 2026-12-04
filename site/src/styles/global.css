@@ -94,12 +94,13 @@
   --color-purple-60: oklch(var(--lc-60) var(--h-purple)); /* #d39bff * */
 
   /* More blues on the same hue. Like the scale above, a higher number is
-   * lighter. Light mode: links (blue-15), link hover (blue-05) and the
-   * pastel accent (blue-70). Dark mode: accent and links (blue-65), link
-   * hover (blue-80).
+   * lighter. Light mode: links (blue-15), link hover (blue-05), the search
+   * field hover (blue-35) and the pastel accent (blue-70). Dark mode: accent
+   * and links (blue-65), link hover (blue-80).
    */
   --color-blue-05: #263a66;
   --color-blue-15: #354e86;
+  --color-blue-35: #5277c3;
   --color-blue-65: #9dbdff;
   --color-blue-70: #a4c1fc;
   --color-blue-80: #c4d8ff;
@@ -117,10 +118,12 @@
   --color-grey-03: #f4f5f7;
   --color-grey-05: #e9f0fe;
   --color-grey-08: #e3e5e9;
+  --color-grey-14: #c9d3e6;
   --color-grey-17: #c4c7cc;
   --color-grey-22: #b3b7bf;
   --color-grey-28: #a2a5ab;
   --color-grey-39: #7e838c;
+  --color-grey-48: #5c6a88;
   --color-grey-51: #5c6068;
   --color-grey-57: #4b5058;
   --color-grey-62: #3f444c;
