@@ -203,10 +203,11 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
       class="m-0 size-full max-h-none max-w-none flex-col bg-grey-01 p-0 text-inherit open:flex md:hidden dark:bg-grey-87"
     >
       <Search overlay id="search-field-mobile" class="min-h-0 flex-1">
+        {/* The only way to close the search on a phone. */}
         <button
           type="button"
           data-cancel
-          class="h-11 shrink-0 cursor-pointer text-sm"
+          class="h-11 min-w-11 shrink-0 cursor-pointer px-2 text-base leading-6 text-blue-15 decoration-[1.5px] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue-05 dark:text-blue-65 dark:focus-visible:outline-blue-65"
         >
           Cancel
         </button>
