@@ -104,6 +104,12 @@ Activate the new configuration as root:
 nixos-rebuild switch --no-flake --target-host root@remotemachine
 ```
 
+:::{note}
+This activation command connects to the remote machine as `root` and requires a login with sufficient privileges to activate the NixOS configuration.
+If SSH fails with `Permission denied (publickey)`, check the remote SSH server's `PermitRootLogin` and authorized-key settings, and verify that the deployment key is authorized for the account you use for activation.
+The unprivileged `remotebuild` account created earlier is only for remote build traffic; it cannot substitute for the deployment login.
+:::
+
 ### Test authentication
 
 Make sure that the SSH connection and authentication work.
