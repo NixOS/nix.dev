@@ -27,9 +27,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: nix-dev
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -45,7 +45,7 @@ jobs:
       - name: Build Nix manual
         run: nix-build .. -A nix-doc --out-link nix-doc
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/.node-version
           cache: npm
