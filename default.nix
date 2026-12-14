@@ -8,6 +8,7 @@
   },
   withManuals ? false, # building the manuals is expensive
   withPDF ? false, # building the PDF is expensive
+  nixMasterManualPath ? null, # store path of the Nix manual built by Hydra from master
   inNixShell ? false # Provided by direnv-nix; Ignored for now.
 }:
 let
@@ -80,11 +81,14 @@ let
         mkdir -p $out/manual/nix
         cp -R build/html/* $out/
         ${lib.optionalString withPDF "cp build/latex/nix-dev.pdf $out/"}
-        cp netlify.toml $out/
       ''
       + lib.optionalString withManuals ''
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList release releases.nixReleases)}
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList mutableRedirect releases.mutableNixManualRedirects)}
+      ''
+      + lib.optionalString (nixMasterManualPath != null) ''
+        ${release "development" { doc = builtins.storePath nixMasterManualPath; }}
+        ${mutableRedirect "unstable" "development"}
       '';
   };
 
