@@ -5,6 +5,9 @@ on:
       - master
   merge_group:
   pull_request:
+  schedule:
+    - cron: "33 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,9 +38,20 @@ jobs:
         name: nix-dev
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
 
-    - name: Build
+    - name: Fetch the Nix manual of master from Hydra
+      id: nix-master-manual
       run: |
-        nix-build -A build --arg withManuals true --arg withPDF true
+        path=$(curl --silent --location --fail --header 'Accept: application/json' \
+          https://hydra.nixos.org/job/nix/master/manual/latest | jq --raw-output '.buildoutputs.out.path // empty')
+        [[ $path == /nix/store/* ]] || { echo "Hydra reports no manual output path for Nix master" >&2; exit 1; }
+        nix copy --from https://cache.nixos.org "$path"
+        echo "nix-master-manual-path=$path" >> "$GITHUB_OUTPUT"
+
+    - name: Build
+      env:
+        NIX_MASTER_MANUAL_PATH: ${{ steps.nix-master-manual.outputs.nix-master-manual-path }}
+      run: |
+        nix-build -A build --arg withManuals true --arg withPDF true --argstr nixMasterManualPath "$NIX_MASTER_MANUAL_PATH"
 
         # The netlify action doesn't follow symlinks properly.
         mkdir ./dist
@@ -49,7 +63,7 @@ jobs:
         NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
       with:
-        production-deploy: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        production-deploy: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master' }}
         publish-dir: './dist'
         github-token: ${{ secrets.GITHUB_TOKEN }}
         deploy-message: 'Deploy from GitHub Actions'
