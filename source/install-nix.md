@@ -1,20 +1,21 @@
 (install-nix)=
 
 # Install Nix
-Requirements:
- - Prior to installation, you might first need to install `xz-utils` or similar for decompressing the Nix binary tarball (`.tar.xz`) that will be downloaded via the scripts below.
 
 :::::{tab-set}
 
 ::::{tab-item} Linux
 
-Install Nix via the recommended [multi-user installation]:
+On Linux running systemd on 64-bit Intel, AMD, or ARM (`x86_64`, `aarch64`), use the [Nix Installer] for the recommended [multi-user installation].
 
 ```shell-session
-$ curl -L https://nixos.org/nix/install | sh -s -- --daemon
+$ curl -sSfL https://channels.nixos.org/nix-latest/nix-installer | sh -s -- install
 ```
 
-On Arch Linux, you can alternatively [install Nix through `pacman`](https://wiki.archlinux.org/title/Nix#Installation).
+For a [single-user installation], or on other processors Nix supports, see the [shell installer instructions](https://nix.dev/manual/nix/stable/installation/installing-binary).
+The shell installer may require first installing `xz-utils` to unpack Nix.
+
+On Arch Linux, you can [install Nix through `pacman`](https://wiki.archlinux.org/title/Nix#Installation).
 
 On Fedora, you can [install Nix via `dnf`](https://src.fedoraproject.org/rpms/nix).
 
@@ -22,39 +23,25 @@ On Fedora, you can [install Nix via `dnf`](https://src.fedoraproject.org/rpms/ni
 
 ::::{tab-item} macOS
 
-Install Nix via the recommended [multi-user installation]:
+On macOS with Apple Silicon (`aarch64`), use the [Nix Installer] for the recommended [multi-user installation].
 
 ```shell-session
-$ curl -L https://nixos.org/nix/install | sh
+$ curl -sSfL https://channels.nixos.org/nix-latest/nix-installer | sh -s -- install
 ```
 
-:::{important}
-**Updating to macOS 15 Sequoia**
-
-If you recently updated to macOS 15 Sequoia and are getting the error
-```console
-error: the user '_nixbld1' in the group 'nixbld' does not exist
-```
-when running Nix commands, refer to GitHub issue [NixOS/nix#10892](https://github.com/NixOS/nix/issues/10892) for instructions to fix your installation without reinstalling.
+:::{note}
+Intel Macs (`x86_64-darwin`) are not supported since [Nix 2.36](https://nix.dev/manual/nix/latest/release-notes/rl-2.36) and [Nixpkgs 26.11](https://nixos.org/manual/nixpkgs/stable/release-notes#x86_64-darwin-26.11).
 :::
 
 ::::
 
 ::::{tab-item} Windows (WSL2)
 
-Install Nix via the recommended [single-user installation]:
+[Install a Linux distribution with WSL2](https://learn.microsoft.com/en-us/windows/wsl/install), then follow the Linux instructions.
 
-```shell-session
-$ curl -L https://nixos.org/nix/install | sh -s -- --no-daemon
-```
-
-However, if you have [systemd support] enabled, install Nix via the recommended [multi-user installation]:
-
-```shell-session
-$ curl -L https://nixos.org/nix/install | sh -s -- --daemon
-```
-
-[systemd support]: https://learn.microsoft.com/en-us/windows/wsl/wsl-config#systemd-support
+:::{note}
+WSL1 is not supported.
+:::
 
 ::::
 
@@ -97,3 +84,5 @@ nix (Nix) 2.11.0
 
 [multi-user installation]: https://nix.dev/manual/nix/stable/installation/multi-user.html
 [single-user installation]: https://nix.dev/manual/nix/stable/installation/single-user.html
+
+[Nix Installer]: https://github.com/NixOS/nix-installer
