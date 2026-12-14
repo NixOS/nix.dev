@@ -22,9 +22,9 @@
       },
       "branch": "nixpkgs-unstable",
       "submodules": false,
-      "revision": "93a9ed0a866099a230ed5146a5bb7d16fd5c9b14",
-      "url": "https://github.com/nixos/nixpkgs/archive/93a9ed0a866099a230ed5146a5bb7d16fd5c9b14.tar.gz",
-      "hash": "sha256-8JDgyVvWUZg5m9hNlL8Ge9aT647ng3Ukc8NPMiKNTPQ="
+      "revision": "5845f98838c97f955775009bea141c8e442b692c",
+      "url": "https://github.com/nixos/nixpkgs/archive/5845f98838c97f955775009bea141c8e442b692c.tar.gz",
+      "hash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc="
     },
     "poetry2nix": {
       "type": "Git",
