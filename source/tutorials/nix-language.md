@@ -1888,6 +1888,7 @@ builtins.fetchTarball "https://github.com/NixOS/nix/archive/7c3ab5751568a0bc6343
 
 :::{note}
 The Nixpkgs manual on [Fetchers][nixpkgs-fetchers] lists numerous additional library functions to fetch files over the network.
+Unlike the built-in fetchers, they download files at build time rather than during evaluation.
 :::
 
 It is an error if the network request fails.
