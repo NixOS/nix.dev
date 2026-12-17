@@ -62,6 +62,15 @@ $ echo all gone | lolcat
 The program ‘lolcat’ is currently not installed.
 ```
 
+:::{note}
+`nix-shell -p` does not install packages into your system.
+Nix places them in the Nix store (the `/nix/store/...` paths in the output above) and only adds them to `PATH` inside the shell.
+
+After you `exit`, the packages stay in the store.
+That is why starting the same shell again is instant.
+By default, Nix removes nothing on its own: to free up the disk space, run `nix-collect-garbage`, as shown at the end of this tutorial.
+:::
+
 ## Running programs once
 
 You can go even faster, by running any program directly:
