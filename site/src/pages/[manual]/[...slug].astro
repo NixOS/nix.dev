@@ -51,7 +51,10 @@ const crumbs = (findTrail(tree, href) ?? []).flatMap((group) => {
   title={page.data.title}
   headings={headings}
   crumbs={[
-    { label: MANUALS[manual].label, href: `/${manual}/preface` },
+    {
+      label: MANUALS[manual].label,
+      href: `/${manual}/${MANUALS[manual].home}`,
+    },
     ...crumbs,
   ]}
   category={MANUALS[manual].label}

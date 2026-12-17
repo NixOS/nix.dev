@@ -6,7 +6,7 @@ import Search from "../components/Search.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
 import LambdaFacets from "../assets/landing/lambda-facets.svg";
 import { topics } from "../lib/navigation";
-import { loadDocIndex, type Manual } from "../lib/nixpkgs-doc";
+import { loadDocIndex } from "../lib/nixpkgs-doc";
 
 const indexes = {
   nixos: await loadDocIndex("nixos"),
@@ -14,7 +14,7 @@ const indexes = {
 };
 
 /** The page of a manual from its file in the doc tree. */
-const page = (manual: Manual, file: string): string => {
+const page = (manual: keyof typeof indexes, file: string): string => {
   const found = indexes[manual].pages.find((page) => page.file === file);
   if (!found) throw new Error(`${manual} doc: no page for ${file}`);
   return found.href;

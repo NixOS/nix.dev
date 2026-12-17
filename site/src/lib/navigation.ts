@@ -1,6 +1,6 @@
 /** Navigation data that the sidebar and the mobile menu share. */
 
-import { leaves, type Manual, type TreeNode } from "./nixpkgs-doc";
+import { leaves, MANUALS, type Manual, type TreeNode } from "./nixpkgs-doc";
 
 /** The path of a page without a trailing slash, the form the nav tree uses. */
 export const currentPath = (url: URL): string =>
@@ -28,22 +28,18 @@ export const topics = (current: string): Topic[] => [
     href: "/nixpkgs/preface",
     active: inside(current, "/nixpkgs"),
   },
-  // Nix manual lives on nix.dev until the Nix topic is migrated.
   {
     label: "Nix",
-    href: "https://nix.dev/manual/nix/latest/",
-    active: false,
-    external: true,
+    href: "/nix/introduction",
+    active: inside(current, "/nix"),
   },
 ];
 
 /** The manual that holds the page at `current`. */
 export const manualOf = (current: string): Manual | undefined =>
-  inside(current, "/nixos")
-    ? "nixos"
-    : inside(current, "/nixpkgs")
-      ? "nixpkgs"
-      : undefined;
+  (Object.keys(MANUALS) as Manual[]).find((manual) =>
+    inside(current, `/${manual}`),
+  );
 
 /** Checks whether a link is on the path the reader is currently viewing. */
 export const related = (href: string, current: string): boolean =>

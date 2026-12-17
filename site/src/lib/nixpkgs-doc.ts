@@ -8,16 +8,25 @@ import {
   toCommonmark,
   type AnchorTarget,
 } from "./nixpkgs-markdown";
+import { nixToCommonmark, readSummary } from "./nix-markdown";
 
 /** The manuals on this site. Each manual reads its own doc tree. */
 export const MANUALS = {
   nixpkgs: {
     label: "Nixpkgs",
     root: path.resolve(process.env.NIXPKGS_DOC_DIR ?? "./nixpkgs-doc"),
+    home: "preface",
   },
   nixos: {
     label: "NixOS",
     root: path.resolve(process.env.NIXOS_DOC_DIR ?? "./nixos-doc"),
+    home: "preface",
+  },
+  // PROTOTYPE: the Markdown output of the Nix manual build, see nix/nix-doc.nix
+  nix: {
+    label: "Nix",
+    root: path.resolve(process.env.NIX_DOC_DIR ?? "./nix-doc"),
+    home: "introduction",
   },
 };
 
@@ -48,6 +57,8 @@ export interface Nav {
 }
 
 export async function readNav(manual: Manual): Promise<Nav> {
+  // The Nix manual has an mdbook table of contents and no nav.json.
+  if (manual === "nix") return readSummary(MANUALS.nix.root);
   const file = path.join(MANUALS[manual].root, "nav.json");
   const nav = JSON.parse(await readFile(file, "utf8"));
   if (!Array.isArray(nav?.items)) {
@@ -264,7 +275,11 @@ async function buildDocIndex(manual: Manual): Promise<DocIndex> {
           node.file,
           [...prefix, leafId(node.file)].join("/"),
         );
-        if (page) raw.set(node.file, page);
+        if (!page) continue;
+        // Generated Nix command pages open with `# Name`; the table of
+        // contents has the real title.
+        if (manual === "nix" && node.label) page.title = node.label;
+        raw.set(node.file, page);
       }
     }
   };
@@ -297,17 +312,26 @@ async function buildDocIndex(manual: Manual): Promise<DocIndex> {
     }
   }
 
-  const pages = [...raw.values()].map((page) => ({
-    slug: page.slug,
-    href: page.href,
-    title: page.title,
-    file: page.file,
-    body: toCommonmark(page.markdown, {
-      anchor: (id) => anchors.get(id),
-      onDrop: (what) =>
-        console.warn(`${manual} doc: ${page.file}: dropped ${what}`),
-    }),
-  }));
+  const pages = [...raw.values()].map((page) => {
+    const onDrop = (what: string) =>
+      console.warn(`${manual} doc: ${page.file}: dropped ${what}`);
+    return {
+      slug: page.slug,
+      href: page.href,
+      title: page.title,
+      file: page.file,
+      body:
+        manual === "nix"
+          ? nixToCommonmark(page.markdown, page.file, {
+              href: (file) => raw.get(file)?.href,
+              onDrop,
+            })
+          : toCommonmark(page.markdown, {
+              anchor: (id) => anchors.get(id),
+              onDrop,
+            }),
+    };
+  });
 
   const tree = (nodes: NavNode[]): TreeNode[] =>
     nodes.flatMap((node): TreeNode[] => {
