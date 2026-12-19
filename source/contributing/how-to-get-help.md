@@ -61,7 +61,7 @@ If you haven't found any specific users or groups that could help you with your 
 
 - A room related to your question in the [NixOS Matrix space][matrix].
 - The [*Help* category](https://discourse.nixos.org/c/learn/9) on Discourse.
-- The general [`#nix`](https://matrix.to/#/#nix:nixos.org) room on Matrix.
+- The [`#users`](https://matrix.to/#/#users:nixos.org) support room on Matrix.
 
 [matrix]: https://matrix.to/#/#community:nixos.org
 [maintainers-list]: https://github.com/NixOS/nixpkgs/blob/master/maintainers/maintainer-list.nix
