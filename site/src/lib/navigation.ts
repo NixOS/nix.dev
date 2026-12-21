@@ -13,7 +13,6 @@ export interface Topic {
   label: string;
   href: string;
   active: boolean;
-  external?: boolean;
 }
 
 /** The manuals to switch between, with the one that holds `current` active. */
