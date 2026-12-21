@@ -184,12 +184,10 @@ const chamfer =
 
         <ul class="flex flex-col gap-4">
           {
-            topics("/").map(({ label, href, external }) => (
+            topics("/").map(({ label, href }) => (
               <li>
                 <a
                   href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener" : undefined}
                   class:list={[
                     "group block min-h-28 bg-grey-05 py-6 pr-7 pl-6 focus-visible:outline-2 focus-visible:-outline-offset-[6px] focus-visible:outline-blue-05 dark:bg-grey-78 dark:focus-visible:outline-blue-65",
                     chamfer,
@@ -199,12 +197,6 @@ const chamfer =
                     <span class="decoration-[1.5px] underline-offset-[5px] group-hover:underline">
                       {label}
                     </span>
-                    {external && (
-                      <span class:list={[secondary, "whitespace-nowrap"]}>
-                        {new URL(href).host} <span aria-hidden="true">↗</span>
-                        <span class="sr-only"> (external site)</span>
-                      </span>
-                    )}
                   </h2>
                   <p class="mt-1.5 text-base leading-6 text-grey-57 dark:text-grey-28">
                     {texts[label]}
