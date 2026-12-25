@@ -174,7 +174,7 @@ function codeSpans(line: string): [number, number][] {
  * Like `String.replace`, but leaves matches that start inside inline code.
  * A match may contain code: `` [`stdenv`](#sec-using-stdenv) `` is a link.
  */
-function replaceOutsideCode(
+export function replaceOutsideCode(
   line: string,
   pattern: RegExp,
   replace: (match: string, ...groups: string[]) => string,
@@ -189,21 +189,21 @@ function replaceOutsideCode(
   });
 }
 
+export function spansToHtml(line: string): string {
+  return replaceOutsideCode(line, BRACKETED_SPAN, (span, label, attrs) => {
+    const id = /(?:^|\s)#([\w.-]+)/.exec(attrs!);
+    if (!id) return span;
+    return `<span id="${id[1]}">${label}</span>`;
+  });
+}
+
 /**
  * Rewrites anchor references to the page that holds the anchor, and
  * bracketed spans to elements that carry their id.
  * `[](#sec-foo)` -> `[Foo](/nixpkgs/<page>#sec-foo)`.
  */
 function convertReferences(line: string, options: ConvertOptions): string {
-  const spans = replaceOutsideCode(
-    line,
-    BRACKETED_SPAN,
-    (span, label, attrs) => {
-      const id = /(?:^|\s)#([\w.-]+)/.exec(attrs!);
-      if (!id) return span;
-      return `<span id="${id[1]}">${label}</span>`;
-    },
-  );
+  const spans = spansToHtml(line);
   const empty = replaceOutsideCode(spans, EMPTY_LINK, (_link, anchor) => {
     const target = options.anchor?.(anchor!.slice(1));
     if (!target) {

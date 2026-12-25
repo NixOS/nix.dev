@@ -33,4 +33,5 @@ const schema = z.object({
 export const collections = {
   nixpkgs: defineCollection({ loader: docPageLoader("nixpkgs"), schema }),
   nixos: defineCollection({ loader: docPageLoader("nixos"), schema }),
+  nix: defineCollection({ loader: docPageLoader("nix"), schema }),
 };

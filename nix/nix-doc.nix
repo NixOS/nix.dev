@@ -1,14 +1,21 @@
-# Wrap the rendered Nix manual for search indexing
-#
+# The Nix manual build renders the book to Markdown (`[output.markdown]` in
+# book.toml), but installs only the HTML. This override keeps the Markdown and
+# the table of contents.
 {
   lib,
   runCommand,
-  nix,
+  nixVersions,
 }:
+let
+  nix-manual = nixVersions.nixComponents_2_35.nix-manual.overrideAttrs (old: {
+    postInstall = old.postInstall + ''
+      cp -r markdown $out/share/doc/nix/markdown
+      # The table of contents, with its includes expanded by the build
+      cp source/SUMMARY.md $out/share/doc/nix/markdown/
+    '';
+  });
+in
 runCommand "nix-doc" { } ''
-  # Vendor the HTML of the Nix manual
-  cp -rL --no-preserve=mode ${nix.doc}/share/doc/nix/manual $out
-
-  # Remember where nix.dev serves this version, so search results can link there
-  echo https://nix.dev/manual/nix/${lib.versions.majorMinor nix.version}/ >$out/.url
+  cp -rL --no-preserve=mode ${nix-manual}/share/doc/nix/markdown $out
+  echo ${lib.escapeShellArg nix-manual.version} >$out/.version
 ''
