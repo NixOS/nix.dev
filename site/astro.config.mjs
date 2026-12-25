@@ -19,6 +19,7 @@ export default defineConfig({
   redirects: {
     "/nixpkgs": "/nixpkgs/preface",
     "/nixos": "/nixos/preface",
+    "/nix": "/nix/introduction",
   },
 
   integrations: [

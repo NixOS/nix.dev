@@ -41,7 +41,9 @@ const collection = tree && findCollection(tree, current);
               </button>
               <div class="mb-2 border-b border-grey-22 dark:border-grey-64 px-2.5 pt-2.5 pb-3">
                 <div class="text-xs text-grey-62 dark:text-grey-28">
-                  <a href={`/${manual}/preface`}>{MANUALS[manual!].label}</a>
+                  <a href={`/${manual}/${MANUALS[manual!].home}`}>
+                    {MANUALS[manual!].label}
+                  </a>
                   {collection.ancestors.map((group) => ` › ${group.label}`)}
                 </div>
                 <div class="mt-0.5 text-xl text-grey-82 dark:text-grey-03">
