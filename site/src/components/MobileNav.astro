@@ -14,7 +14,6 @@ import { currentPath, manualOf } from "../lib/navigation";
 interface Props {
   /** Opens the live search over the page. Off on the search page. */
   search: boolean;
-  /** The landing page: a search button instead of the search field. */
   home?: boolean;
 }
 
@@ -65,7 +64,6 @@ const focus =
   </a>
   <ThemeSelector class={button} />
 
-  {/* Without JavaScript, the menu is a plain details element. */}
   <details id="mobile-menu" class="group/menu">
     <summary
       aria-label="Menu"
@@ -133,7 +131,6 @@ const focus =
       scroll-padding-top: 3.25rem;
     }
 
-    /* The page behind the open menu or the search does not scroll. */
     :global(html:has(#mobile-menu[open], #mobile-search[open])) {
       overflow: hidden;
     }
@@ -153,11 +150,10 @@ const focus =
   if (bar && menu) {
     const close = () => (menu.open = false);
 
-    // A link on this page only scrolls, so the menu must close itself.
-    menu.addEventListener("click", (event) => {
+    const closeOnInPageLink = (event: Event) => {
       if ((event.target as Element).closest("nav a")) close();
-    });
-    // A tap outside the bar closes the menu.
+    };
+    menu.addEventListener("click", closeOnInPageLink);
     document.addEventListener("pointerdown", (event) => {
       if (!bar.contains(event.target as Node)) close();
     });
@@ -183,7 +179,6 @@ const focus =
       });
     }
 
-    // Escape closes the menu and moves focus back to its button.
     // The search dialog handles Escape itself.
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || overlay?.open || !menu.open) return;

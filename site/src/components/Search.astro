@@ -23,8 +23,6 @@ const {
 } = Astro.props;
 const listId = `${id}-list`;
 
-// The hero has its own field. Its border grows from 1px to 2px on focus: the
-// outline covers the border.
 const heroField = [
   // 1px border + 23px: the text starts 24px in, like the text on the landing cards.
   "h-14 w-full border border-grey-39 bg-white pr-14 pl-[23px] text-lg text-grey-78",
@@ -32,8 +30,6 @@ const heroField = [
   "dark:border-grey-51 dark:bg-grey-87 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
 ];
 
-// The other fields are filled like the topic switcher, with no border. Focus
-// shows an outline, and the results open below the field.
 const box = [
   "flex h-9 min-w-0 items-center gap-2.5 rounded bg-grey-05 px-3",
   "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-05",
@@ -146,7 +142,6 @@ const form: HTMLAttributes<"form"> = hero
               </kbd>
             )
           }
-          {/* Shown with a term in the field. 36px square, flush with the right edge. */}
           <button
             type="button"
             aria-label="Clear search"
