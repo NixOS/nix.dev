@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
 import MobileNav from "../components/MobileNav.astro";
 import Search from "../components/Search.astro";
 import TableOfContents from "../components/TableOfContents.astro";
@@ -33,11 +32,6 @@ const {
     data-pagefind-body={category && ""}
     data-pagefind-filter={category && `category:${category}`}
   >
-    {
-      crumbs && (
-        <Breadcrumbs crumbs={crumbs} title={title} headings={headings} />
-      )
-    }
     <slot name="heading">
       {
         title && (
@@ -58,8 +52,7 @@ const {
     class="rail z-10 hidden lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block"
   >
     <div class="sticky top-0 flex max-h-[calc(100dvh-4rem)] flex-col">
-      <!--The row must have the same height as the breadcrumb bar -->
-      <div class="flex h-14 shrink-0 items-center gap-x-4">
+      <div class="flex shrink-0 items-center gap-x-4 pt-4">
         <Search class="min-w-0 flex-1" page={searchPage} />
         <ThemeSelector />
       </div>
