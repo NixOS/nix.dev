@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import MobileNav from "../components/MobileNav.astro";
+import MobileTableOfContents from "../components/MobileTableOfContents.astro";
 import Search from "../components/Search.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
@@ -44,6 +45,7 @@ const {
         )
       }
     </slot>
+    {toc && <MobileTableOfContents headings={headings} />}
     <article class:list={[Astro.props.class, prose && "prose"]}>
       <slot />
     </article>

@@ -1,0 +1,42 @@
+---
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const sections = Astro.props.headings.filter(
+  ({ depth }) => depth === 2 || depth === 3,
+);
+---
+
+{
+  sections.length !== 0 && (
+    <details data-pagefind-ignore="all" class="group/toc mb-4 md:hidden">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm [&::-webkit-details-marker]:hidden">
+        On this page
+        <ChevronDown
+          size={18}
+          stroke-width={1.75}
+          aria-hidden="true"
+          class="text-grey-51 transition-transform group-open/toc:rotate-180 dark:text-grey-39"
+        />
+      </summary>
+      <ol class="pb-2">
+        {sections.map(({ depth, slug, text }) => (
+          <li>
+            <a
+              href={`#${slug}`}
+              class:list={[
+                "flex min-h-11 items-center text-[0.9375rem] text-blue-15 dark:text-blue-65",
+                depth === 3 && "pl-4",
+              ]}
+            >
+              {text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
