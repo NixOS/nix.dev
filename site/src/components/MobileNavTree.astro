@@ -1,7 +1,7 @@
 ---
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import LayoutGrid from "@lucide/astro/icons/layout-grid";
-import { asCollection, leaves, type TreeNode } from "../lib/nixpkgs-doc";
+import { asCollection, type TreeNode } from "../lib/nixpkgs-doc";
 import { contains } from "../lib/navigation";
 
 interface Props {
@@ -40,15 +40,7 @@ const aside = "shrink-0 text-grey-51 dark:text-grey-39";
               style={indent}
             >
               <span>{group.label}</span>
-              <span
-                class:list={[
-                  aside,
-                  "flex items-center gap-2.5 text-[0.8125rem] font-normal",
-                ]}
-              >
-                {leaves(collection.entries).length}
-                <LayoutGrid size={18} aria-hidden="true" />
-              </span>
+              <LayoutGrid size={18} aria-hidden="true" class={aside} />
             </a>
           </li>
         );
