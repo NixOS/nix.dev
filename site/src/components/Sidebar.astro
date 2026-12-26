@@ -2,6 +2,7 @@
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import NixpkgsNavTree from "./NixpkgsNavTree.astro";
 import TopicSwitcher from "./TopicSwitcher.astro";
+import logo from "../assets/nixos-logo.svg";
 import { findCollection, loadDocIndex, MANUALS } from "../lib/nixpkgs-doc";
 import { currentPath, manualOf } from "../lib/navigation";
 
@@ -13,7 +14,19 @@ const collection = tree && findCollection(tree, current);
 ---
 
 <nav class:list={[Astro.props.class, "flex flex-col"]}>
-  <TopicSwitcher class="shrink-0" />
+  <div class="flex shrink-0 items-center gap-3">
+    <a
+      href="/"
+      aria-label="Home"
+      class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65"
+    >
+      {
+        /* An image, not inline SVG: the gradient ids of the logo would clash with another copy on the page. */
+      }
+      <img src={logo.src} width="32" height="32" alt="" />
+    </a>
+    <TopicSwitcher class="min-w-0 flex-1" />
+  </div>
   {
     tree && (
       <div
