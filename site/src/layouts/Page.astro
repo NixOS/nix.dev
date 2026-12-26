@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
 import MobileNav from "../components/MobileNav.astro";
 import Search from "../components/Search.astro";
 import TableOfContents from "../components/TableOfContents.astro";
@@ -28,7 +29,7 @@ const {
   />
   <main
     id="main-content"
-    class="max-w-measure mx-auto"
+    class="max-w-measure mx-auto flex flex-col"
     data-pagefind-body={category && ""}
     data-pagefind-filter={category && `category:${category}`}
   >
@@ -46,12 +47,12 @@ const {
     <article class:list={[Astro.props.class, prose && "prose"]}>
       <slot />
     </article>
+    <Footer
+      class="mt-auto pt-16 pb-10 text-sm leading-[22px] text-grey-51 dark:text-grey-39"
+    />
   </main>
-  {/* Like the sidebar: in front of the footer, 8px above it. */}
-  <section
-    class="rail z-10 hidden lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block"
-  >
-    <div class="sticky top-0 flex max-h-[calc(100dvh-4rem)] flex-col">
+  <section class="rail z-10 hidden lg:col-start-3 lg:row-start-1 lg:block">
+    <div class="sticky top-0 flex max-h-dvh flex-col">
       <div class="flex shrink-0 items-center gap-x-4 pt-4">
         <Search class="min-w-0 flex-1" page={searchPage} />
         <ThemeSelector />
