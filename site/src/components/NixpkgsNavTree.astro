@@ -15,7 +15,10 @@ interface Props {
 
 const { nodes, current, parts = false, nested = false } = Astro.props;
 
-/** The classes of a link, marked when it is or holds the current page. */
+/**
+ * The classes of a link, marked when it is or holds the current page. The
+ * current page itself is filled like the selected manual in the topic switcher.
+ */
 function link(marked: boolean): (string | false)[] {
   return [
     "flex items-center gap-2 py-1 pr-2.5",
@@ -23,6 +26,8 @@ function link(marked: boolean): (string | false)[] {
     nested && !marked && "border-transparent text-grey-71 dark:text-grey-17",
     nested && marked && "border-blue-70 dark:border-blue-65",
     marked && "text-blue-15 dark:text-blue-65",
+    "aria-[current=page]:rounded aria-[current=page]:bg-blue-15 aria-[current=page]:font-semibold aria-[current=page]:text-grey-01",
+    "dark:aria-[current=page]:bg-blue-65 dark:aria-[current=page]:text-grey-87",
   ];
 }
 ---
