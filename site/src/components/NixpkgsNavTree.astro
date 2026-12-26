@@ -15,11 +15,7 @@ interface Props {
 
 const { nodes, current, parts = false, nested = false } = Astro.props;
 
-/**
- * The classes of a link, marked when it is or holds the current page. The
- * current page itself is filled like the selected manual in the topic switcher.
- */
-function link(marked: boolean): (string | false)[] {
+function linkClasses(marked: boolean): (string | false)[] {
   return [
     "flex items-center gap-2 py-1 pr-2.5",
     nested
@@ -48,7 +44,7 @@ function link(marked: boolean): (string | false)[] {
             <a
               href={index.href}
               aria-current={index.href === current ? "page" : undefined}
-              class:list={link(marked)}
+              class:list={linkClasses(marked)}
             >
               <span class="grow">{group.label}</span>
               <LayoutGrid
@@ -76,7 +72,7 @@ function link(marked: boolean): (string | false)[] {
             <details open={contains(node.children, current)}>
               <summary
                 class:list={[
-                  link(false),
+                  linkClasses(false),
                   "list-none [&::-webkit-details-marker]:hidden",
                 ]}
               >
@@ -96,7 +92,7 @@ function link(marked: boolean): (string | false)[] {
           <a
             href={node.href}
             aria-current={node.href === current ? "page" : undefined}
-            class:list={link(node.href === current)}
+            class:list={linkClasses(node.href === current)}
           >
             {node.title}
           </a>
