@@ -1,5 +1,4 @@
 ---
-import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Menu from "@lucide/astro/icons/menu";
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
@@ -8,37 +7,26 @@ import ThemeSelector from "./ThemeSelector.astro";
 import Search from "./Search.astro";
 import TopicSwitcher from "./TopicSwitcher.astro";
 import NixSnowflake from "../assets/nix-snowflake.svg";
+import logo from "../assets/nixos-logo.svg";
 import { loadDocIndex } from "../lib/nixpkgs-doc";
 import { currentPath, manualOf } from "../lib/navigation";
-import { config } from "../site.config.ts";
 
 interface Props {
-  title?: string;
-  crumbs: { label: string; href?: string | undefined }[];
-  headings: { depth: number; slug: string; text: string }[];
   /** Opens the live search over the page. Off on the search page. */
   search: boolean;
-  /** The landing page: no title, and a theme toggle next to the search. */
+  /** The landing page: a search button instead of the search field. */
   home?: boolean;
 }
 
-const { title, crumbs, headings, search, home = false } = Astro.props;
+const { search, home = false } = Astro.props;
 
 const current = currentPath(Astro.url);
 const manual = manualOf(current);
 const tree = manual ? (await loadDocIndex(manual)).tree : undefined;
 
-const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
-// The bar shows "parent › current". Above the first section, the current is
-// the page and the parent is the last crumb. JavaScript swaps in the section.
-const parent = crumbs.at(-1)?.label ?? "";
-const pageTitle = title ?? config.siteTitle;
-const panel = crumbs.length !== 0 || sections.length !== 0;
-
-const muted = "text-grey-51 dark:text-grey-39";
-const summary = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
 const button = "grid size-11 shrink-0 place-items-center";
-const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65";
 ---
 
 <header
@@ -46,16 +34,46 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
   class:list={[
     "sticky top-0 z-20 flex items-center md:hidden",
     home
-      ? "h-14 justify-end bg-grey-01 px-4 text-grey-78 dark:bg-grey-87 dark:text-grey-08"
-      : "h-13 gap-1 bg-grey-05 px-1 text-grey-79 dark:bg-grey-78 dark:text-grey-08",
+      ? "h-14 bg-grey-01 px-4 text-grey-78 dark:bg-grey-87 dark:text-grey-08"
+      : "h-13 gap-1 bg-grey-05 pr-1 pl-4 text-grey-79 dark:bg-grey-78 dark:text-grey-08",
   ]}
 >
-  {
-    /* Without JavaScript, the panels are plain details elements. The shared
-      name lets only one of them open at a time. */
-  }
-  <details name="mobile-nav" class:list={["group/menu", home && "order-last"]}>
-    <summary aria-label="Menu" class:list={[summary, button]}>
+  <a href="/" aria-label="Home" class:list={["mr-auto shrink-0", focus]}>
+    {
+      home ? (
+        <NixSnowflake width={32} height={32} aria-hidden="true" />
+      ) : (
+        <img src={logo.src} width="32" height="32" alt="" />
+      )
+    }
+  </a>
+
+  {/* Without JavaScript, or on the search page, this is a link to the page. */}
+  <a
+    id="mobile-search-open"
+    href="/search/"
+    aria-label="Search"
+    class:list={home
+      ? button
+      : [
+          "mx-2 flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded bg-grey-01 px-3 text-base text-grey-57 dark:bg-grey-87 dark:text-grey-28",
+          focus,
+        ]}
+  >
+    <SearchIcon size={20} stroke-width={1.75} aria-hidden="true" />
+    {!home && <span class="truncate">Search the docs</span>}
+  </a>
+  <ThemeSelector class={button} />
+
+  {/* Without JavaScript, the menu is a plain details element. */}
+  <details id="mobile-menu" class="group/menu">
+    <summary
+      aria-label="Menu"
+      class:list={[
+        button,
+        "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+      ]}
+    >
       <Menu
         size={20}
         stroke-width={1.75}
@@ -84,113 +102,6 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
       {tree && <MobileNavTree nodes={tree} current={current} />}
     </nav>
   </details>
-
-  {
-    panel ? (
-      <details name="mobile-nav" class="min-w-0 flex-1">
-        <summary
-          data-crumb
-          data-parent={parent}
-          data-title={pageTitle}
-          class:list={[summary, "flex h-11 items-center gap-2 px-2 text-sm"]}
-        >
-          <span
-            data-parent
-            hidden={!parent}
-            class:list={["max-w-[40%] flex-initial truncate", muted]}
-          >
-            {parent}
-          </span>
-          <span
-            data-sep
-            hidden={!parent}
-            aria-hidden="true"
-            class:list={["shrink-0", muted]}
-          >
-            ›
-          </span>
-          <span data-tail class="min-w-0 flex-auto truncate font-semibold">
-            {pageTitle}
-          </span>
-          <ChevronDown
-            size={18}
-            stroke-width={1.75}
-            aria-hidden="true"
-            class:list={["shrink-0", muted]}
-          />
-        </summary>
-        <nav
-          aria-label="On this page"
-          class="fixed inset-x-0 top-13 max-h-[72dvh] overflow-y-auto overscroll-contain bg-grey-05 pb-3 dark:bg-grey-78"
-        >
-          <div class:list={label}>Where you are</div>
-          <ol class:list={["flex flex-wrap px-4 pb-1 text-[0.9375rem]", muted]}>
-            {[...crumbs, { label: pageTitle, href: "#" }].map((crumb, i) => (
-              <li>
-                {i !== 0 && (
-                  <span aria-hidden="true" class="mx-2">
-                    /
-                  </span>
-                )}
-                {crumb.href ? (
-                  <a
-                    href={crumb.href}
-                    aria-current={i === crumbs.length ? "page" : undefined}
-                    class="inline-block min-h-11 leading-11 wrap-anywhere text-blue-15 dark:text-blue-65"
-                  >
-                    {crumb.label}
-                  </a>
-                ) : (
-                  <span class="inline-block min-h-11 leading-11 wrap-anywhere">
-                    {crumb.label}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-          {sections.length !== 0 && (
-            <>
-              <div class:list={label}>On this page</div>
-              <ol>
-                {sections.map(({ depth, slug, text }) => (
-                  <li>
-                    <a
-                      href={`#${slug}`}
-                      data-depth={depth}
-                      class:list={[
-                        "flex min-h-11 items-center pr-4 text-[0.9375rem] aria-current:font-semibold aria-current:text-blue-15 dark:aria-current:text-blue-65",
-                        depth === 2 ? "pl-4" : ["pl-8", muted],
-                      ]}
-                    >
-                      {text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-        </nav>
-      </details>
-    ) : home ? (
-      <a
-        href="/"
-        aria-label="Home"
-        class="mr-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-15 dark:focus-visible:outline-blue-65"
-      >
-        <NixSnowflake width={32} height={32} aria-hidden="true" />
-      </a>
-    ) : (
-      <span class="min-w-0 flex-1 truncate px-2 text-sm font-semibold">
-        {pageTitle}
-      </span>
-    )
-  }
-
-  {/* Without JavaScript, or on the search page, this is a link to the page. */}
-  <a id="mobile-search-open" href="/search/" aria-label="Search" class={button}>
-    <SearchIcon size={20} stroke-width={1.75} aria-hidden="true" />
-  </a>
-  {home && <ThemeSelector class={button} />}
 </header>
 
 {
@@ -217,72 +128,49 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
 }
 
 <style>
-  @reference "../styles/global.css";
-
   @media (width < 48rem) {
     :global(html:has(#mobile-nav)) {
       scroll-padding-top: 3.25rem;
     }
 
-    /* The page behind an open panel or the search does not scroll. */
-    :global(html:has(#mobile-nav > details[open], #mobile-search[open])) {
+    /* The page behind the open menu or the search does not scroll. */
+    :global(html:has(#mobile-menu[open], #mobile-search[open])) {
       overflow: hidden;
-    }
-  }
-
-  /* Without JavaScript, the bar cannot follow the sections. The section
-   * headings stick under the bar instead.
-   */
-  @media (scripting: none) and (width < 48rem) {
-    :global(.prose :is(h2, h3)) {
-      position: sticky;
-      top: 3.25rem;
-      padding-block: 0.5rem;
-      @apply bg-grey-01 dark:bg-grey-87;
     }
   }
 </style>
 
 <script>
-  import { watchCurrentHeading } from "../lib/current-heading";
-
   const bar = document.getElementById("mobile-nav");
+  const menu = document.getElementById(
+    "mobile-menu",
+  ) as HTMLDetailsElement | null;
   const overlay = document.getElementById(
     "mobile-search",
   ) as HTMLDialogElement | null;
   const opener = document.getElementById("mobile-search-open");
 
-  if (bar) {
-    const panels = [
-      ...bar.querySelectorAll<HTMLDetailsElement>(":scope > details"),
-    ];
-    const close = () => {
-      for (const panel of panels) panel.open = false;
-    };
+  if (bar && menu) {
+    const close = () => (menu.open = false);
 
-    // A link on this page only scrolls, so the panel must close itself.
-    bar.addEventListener("click", (event) => {
-      if ((event.target as Element).closest("details > nav a")) close();
+    // A link on this page only scrolls, so the menu must close itself.
+    menu.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("nav a")) close();
     });
-    // A tap outside the bar closes the open panel.
+    // A tap outside the bar closes the menu.
     document.addEventListener("pointerdown", (event) => {
       if (!bar.contains(event.target as Node)) close();
     });
 
-    const openSearch = () => {
-      if (!overlay) return;
-      close();
-      overlay.showModal();
-      // Focus at once: iOS opens the keyboard only inside the tap.
-      const field = overlay.querySelector("input")!;
-      field.focus();
-      field.select();
-    };
-
     if (overlay) {
       opener?.addEventListener("click", (event) => {
         event.preventDefault();
-        openSearch();
+        close();
+        overlay.showModal();
+        // Focus at once: iOS opens the keyboard only inside the tap.
+        const field = overlay.querySelector("input")!;
+        field.focus();
+        field.select();
       });
       overlay
         .querySelector("[data-cancel]")!
@@ -295,68 +183,12 @@ const label = ["px-4 pt-3 pb-0.5 text-xs leading-[18px]", muted];
       });
     }
 
-    // Escape closes the open panel and moves focus back to its button.
+    // Escape closes the menu and moves focus back to its button.
     // The search dialog handles Escape itself.
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || overlay?.open) return;
-      const panel = panels.find((panel) => panel.open);
-      if (!panel) return;
-      panel.open = false;
-      panel.querySelector("summary")!.focus();
+      if (event.key !== "Escape" || overlay?.open || !menu.open) return;
+      close();
+      menu.querySelector("summary")!.focus();
     });
-
-    const crumb = bar.querySelector<HTMLElement>("[data-crumb]");
-    if (crumb) {
-      const parent = crumb.querySelector<HTMLElement>("[data-parent]")!;
-      const sep = crumb.querySelector<HTMLElement>("[data-sep]")!;
-      const tail = crumb.querySelector<HTMLElement>("[data-tail]")!;
-      const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-
-      // Show the parent only while the current heading fits in full.
-      const fit = () => {
-        const shown = parent.textContent !== "";
-        parent.hidden = sep.hidden = !shown;
-        if (shown && tail.scrollWidth > tail.clientWidth + 1)
-          parent.hidden = sep.hidden = true;
-      };
-
-      const sections = [
-        ...bar.querySelectorAll<HTMLAnchorElement>("a[data-depth]"),
-      ].flatMap((link) => {
-        const heading = document.getElementById(
-          decodeURIComponent(link.hash.slice(1)),
-        );
-        return heading ? [{ link, heading }] : [];
-      });
-
-      let current: number | undefined;
-      watchCurrentHeading(
-        sections.map(({ heading }) => heading),
-        (index) => {
-          if (index === current) return;
-          // The first update only confirms the text from the server.
-          const changed = current !== undefined;
-          current = index;
-          const section = sections[index];
-          parent.textContent = section
-            ? crumb.dataset.title!
-            : crumb.dataset.parent!;
-          tail.textContent = section
-            ? section.link.textContent
-            : crumb.dataset.title!;
-          for (const [i, { link }] of sections.entries()) {
-            if (i === index) link.setAttribute("aria-current", "true");
-            else link.removeAttribute("aria-current");
-          }
-          fit();
-          if (changed && motion.matches)
-            tail.animate([{ opacity: 0.25 }, { opacity: 1 }], {
-              duration: 160,
-              easing: "ease",
-            });
-        },
-      );
-      addEventListener("resize", fit);
-    }
   }
 </script>
