@@ -36,7 +36,7 @@ const collection = tree && findCollection(tree, current);
         <div
           x-show="!showCollection"
           x-cloak={collection ? "" : undefined}
-          class="min-h-0 flex-1 overflow-y-auto pb-4"
+          class="-ml-2.5 min-h-0 flex-1 overflow-y-auto pb-4 pl-2.5"
         >
           <NixpkgsNavTree nodes={tree} current={current} parts />
         </div>
@@ -46,13 +46,13 @@ const collection = tree && findCollection(tree, current);
             <div class="shrink-0">
               <button
                 type="button"
-                class="flex items-center gap-1 px-2.5 py-1 text-xs text-grey-62 dark:text-grey-28"
+                class="flex items-center gap-1 py-1 text-xs text-grey-62 dark:text-grey-28"
                 x-on:click="showCollection = false"
               >
                 <ChevronLeft size="1em" />
                 Back
               </button>
-              <div class="mb-2 border-b border-grey-22 dark:border-grey-64 px-2.5 pt-2.5 pb-3">
+              <div class="mb-2 border-b border-grey-22 dark:border-grey-64 pt-2.5 pb-3">
                 <div class="text-xs text-grey-62 dark:text-grey-28">
                   <a href={`/${manual}/${MANUALS[manual!].home}`}>
                     {MANUALS[manual!].label}
@@ -64,7 +64,7 @@ const collection = tree && findCollection(tree, current);
                 </div>
               </div>
             </div>
-            <div class="min-h-0 flex-1 overflow-y-auto pb-4">
+            <div class="-ml-2.5 min-h-0 flex-1 overflow-y-auto pb-4 pl-2.5">
               <NixpkgsNavTree
                 nodes={[
                   { href: collection.index.href, title: "Overview" },
