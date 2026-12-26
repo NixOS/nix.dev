@@ -5,9 +5,7 @@ import type { GetStaticPaths } from "astro";
 
 import Page from "../../layouts/Page.astro";
 import {
-  asCollection,
   findCollection,
-  findTrail,
   leaves,
   loadDocIndex,
   MANUALS,
@@ -38,25 +36,11 @@ const { tree } = await loadDocIndex(manual);
 const collection = findCollection(tree, href);
 const cards =
   collection?.index.href === href ? leaves(collection.entries) : undefined;
-
-// A collection crumb links to the index page. On the index page itself the
-// page title is the last crumb, so the collection crumb drops out.
-const crumbs = (findTrail(tree, href) ?? []).flatMap((group) => {
-  const index = asCollection(group)?.index.href;
-  return index === href ? [] : [{ label: group.label, href: index }];
-});
 ---
 
 <Page
   title={page.data.title}
   headings={headings}
-  crumbs={[
-    {
-      label: MANUALS[manual].label,
-      href: `/${manual}/${MANUALS[manual].home}`,
-    },
-    ...crumbs,
-  ]}
   category={MANUALS[manual].label}
 >
   <Content />
