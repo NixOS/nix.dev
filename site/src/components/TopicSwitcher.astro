@@ -4,24 +4,27 @@ import { currentPath, topics } from "../lib/navigation";
 const current = currentPath(Astro.url);
 ---
 
-<nav aria-label="Manuals" class:list={[Astro.props.class, "flex gap-1"]}>
-  {
-    topics(current).map(({ label, href, active }) => (
-      <a
-        href={href}
-        aria-current={active ? "true" : undefined}
-        class:list={[
-          "flex items-center gap-1 px-2.5 py-3 text-sm leading-5",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-05 dark:focus-visible:outline-blue-65",
-          // Hover: the current manual stays as it is, another manual gets a
-          // pale fill.
-          active
-            ? "bg-blue-15 font-medium text-white dark:bg-blue-65 dark:text-grey-87"
-            : "text-grey-78 hover:bg-grey-05 dark:text-grey-08 dark:hover:bg-grey-78",
-        ]}
-      >
-        {label}
-      </a>
-    ))
-  }
-</nav>
+<div class={Astro.props.class}>
+  <nav
+    aria-label="Manuals"
+    class="flex h-9 overflow-hidden rounded bg-grey-05 dark:bg-grey-78"
+  >
+    {
+      topics(current).map(({ label, href, active }) => (
+        <a
+          href={href}
+          aria-current={active ? "page" : undefined}
+          class:list={[
+            "flex min-w-0 flex-1 items-center justify-center border-l border-[#c3d3f2] text-sm leading-[22px] first:border-l-0 dark:border-grey-64",
+            "focus-visible:outline-2 focus-visible:-outline-offset-[3px]",
+            active
+              ? "bg-blue-15 font-semibold text-grey-01 focus-visible:outline-grey-01 dark:bg-blue-65 dark:text-grey-87 dark:focus-visible:outline-grey-87"
+              : "text-grey-78 hover:bg-[#d6e2fa] focus-visible:outline-blue-15 dark:text-grey-08 dark:hover:bg-grey-71 dark:focus-visible:outline-blue-65",
+          ]}
+        >
+          <span class="truncate">{label}</span>
+        </a>
+      ))
+    }
+  </nav>
+</div>
