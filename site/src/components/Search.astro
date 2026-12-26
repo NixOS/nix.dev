@@ -24,8 +24,7 @@ const {
 const listId = `${id}-list`;
 
 // The hero has its own field. Its border grows from 1px to 2px on focus: the
-// outline covers the border. The other fields are a box with a border that
-// gets thicker on hover and an outline on focus.
+// outline covers the border.
 const heroField = [
   // 1px border + 23px: the text starts 24px in, like the text on the landing cards.
   "h-14 w-full border border-grey-39 bg-white pr-14 pl-[23px] text-lg text-grey-78",
@@ -33,17 +32,12 @@ const heroField = [
   "dark:border-grey-51 dark:bg-grey-87 dark:text-grey-08 dark:placeholder:text-grey-39 dark:focus:outline-blue-65",
 ];
 
-// `not-focus-within:` on hover: with focus, the outline replaces the hover border.
-// While the results show, the field and the results form 1 box: the border
-// is 2px and the outline is gone. The overlay always shows them this way.
+// The other fields are filled like the topic switcher, with no border. Focus
+// shows an outline, and the results open below the field.
 const box = [
-  "flex h-11 min-w-0 items-center gap-3 border border-grey-48 bg-white px-4",
-  "not-focus-within:hover:border-blue-35 not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-35)]",
-  "focus-within:border-blue-05 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-05",
-  "group-data-open/search:border-blue-05! group-data-open/search:shadow-[inset_0_0_0_1px_var(--color-blue-05)]! group-data-open/search:outline-none!",
-  "dark:border-grey-51 dark:bg-grey-81 dark:focus-within:border-blue-65 dark:focus-within:outline-blue-65",
-  "dark:not-focus-within:hover:border-blue-65 dark:not-focus-within:hover:shadow-[inset_0_0_0_1px_var(--color-blue-65)]",
-  "dark:group-data-open/search:border-blue-65! dark:group-data-open/search:shadow-[inset_0_0_0_1px_var(--color-blue-65)]!",
+  "flex h-9 min-w-0 items-center gap-2.5 rounded bg-grey-05 px-3",
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-05",
+  "dark:bg-grey-78 dark:focus-within:outline-blue-65",
 ];
 
 // 16px text: iOS zooms into a field with smaller text. `w-0`: the input has
@@ -52,7 +46,7 @@ const box = [
 const boxInput =
   "w-0 min-w-0 flex-1 bg-transparent text-base leading-6 text-grey-78 outline-none placeholder:text-grey-57 dark:text-grey-08 dark:placeholder:text-grey-28 [&::-webkit-search-cancel-button]:hidden";
 
-const boxIcon = "shrink-0 text-blue-15 dark:text-blue-65";
+const boxIcon = "shrink-0 text-grey-51 dark:text-grey-28";
 
 const underline = "decoration-[1.5px] underline-offset-4 hover:underline";
 
@@ -152,12 +146,12 @@ const form: HTMLAttributes<"form"> = hero
               </kbd>
             )
           }
-          {/* Shown with a term in the field. 44px square, flush with the right border. */}
+          {/* Shown with a term in the field. 36px square, flush with the right edge. */}
           <button
             type="button"
             aria-label="Clear search"
             data-search-clear
-            class="-mr-4 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center text-grey-57 group-has-[input:placeholder-shown]:hidden hover:text-blue-35 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-blue-05 dark:text-grey-28 dark:hover:text-blue-65 dark:focus-visible:outline-blue-65"
+            class="-mr-3 -ml-1 flex size-9 shrink-0 cursor-pointer items-center justify-center text-grey-57 group-has-[input:placeholder-shown]:hidden hover:text-blue-35 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue-05 dark:text-grey-28 dark:hover:text-blue-65 dark:focus-visible:outline-blue-65"
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -187,8 +181,7 @@ const form: HTMLAttributes<"form"> = hero
         class:list={
           overlay
             ? "flex min-h-0 flex-1 flex-col bg-white dark:bg-grey-81"
-            : // -mt-px: the top border lies on the bottom border of the field.
-              "absolute top-full right-0 z-20 -mt-px flex max-h-[calc(100dvh-5rem)] w-[max(100%,22.5rem)] max-w-[calc(100vw-2rem)] flex-col border border-blue-05 bg-white dark:border-blue-65 dark:bg-grey-81"
+            : "absolute top-full right-0 z-20 mt-1 flex max-h-[calc(100dvh-5rem)] w-[max(100%,22.5rem)] max-w-[calc(100vw-2rem)] flex-col rounded border border-blue-05 bg-white dark:border-blue-65 dark:bg-grey-81"
         }
       >
         <div
