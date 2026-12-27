@@ -4,7 +4,6 @@ import Footer from "../components/Footer.astro";
 import MobileNav from "../components/MobileNav.astro";
 import Search from "../components/Search.astro";
 import ThemeSelector from "../components/ThemeSelector.astro";
-import LambdaFacets from "../assets/landing/lambda-facets.svg";
 import { topics } from "../lib/navigation";
 import { loadDocIndex } from "../lib/nixpkgs-doc";
 
@@ -102,9 +101,6 @@ const focus =
 const underline = "decoration-[1.5px] underline-offset-[5px] hover:underline";
 // Secondary text: smaller and lighter than the body text.
 const secondary = "text-sm leading-5 text-grey-57 dark:text-grey-28";
-// The top right corner is cut at 60°: 36px wide and 36px × tan(60°) high.
-const chamfer =
-  "[clip-path:polygon(0_0,calc(100%-36px)_0,100%_62.35px,100%_100%,0_100%)]";
 ---
 
 <Base full>
@@ -123,16 +119,6 @@ const chamfer =
   <MobileNav home search />
 
   <div class="relative isolate flex flex-1 flex-col">
-    {/* Fixed: the shape stays in view and drifts up slower than the page. */}
-    <div
-      aria-hidden="true"
-      class="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden md:block"
-    >
-      <LambdaFacets
-        class="landing-drift absolute top-10 left-[max(calc(100%-330px),calc(50%+330px))] size-[880px] max-w-none dark:opacity-5"
-      />
-    </div>
-
     <header class="hidden h-[76px] items-center px-12 pt-5 md:flex">
       <ThemeSelector
         class:list={[
@@ -190,7 +176,6 @@ const chamfer =
                   href={href}
                   class:list={[
                     "group block min-h-28 bg-grey-05 py-6 pr-7 pl-6 focus-visible:outline-2 focus-visible:-outline-offset-[6px] focus-visible:outline-blue-05 dark:bg-grey-78 dark:focus-visible:outline-blue-65",
-                    chamfer,
                   ]}
                 >
                   <h2 class="flex items-baseline gap-2 text-h3 leading-8 text-blue-15 dark:text-blue-65">
@@ -288,20 +273,3 @@ const chamfer =
     document.getElementById("landing-search")?.focus();
   }
 </script>
-
-<style is:global>
-  /* Parallax: the shape moves up 40px over the whole scroll. */
-  @keyframes landing-drift {
-    to {
-      transform: translateY(-40px);
-    }
-  }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .landing-drift {
-        animation: landing-drift linear both;
-        animation-timeline: scroll(root);
-      }
-    }
-  }
-</style>
