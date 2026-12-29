@@ -105,9 +105,9 @@ export type TreeNode = TreeGroup | TreeLeaf;
  * in a view of their own.
  */
 const COLLECTIONS: Record<string, true> = {
-  "chap-language-support": true,
-  "chap-hooks": true,
-  "chap-packages": true,
+  languages: true,
+  hooks: true,
+  packages: true,
 };
 
 /** A collection with its index page split from the other entries. */
