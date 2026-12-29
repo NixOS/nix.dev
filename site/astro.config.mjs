@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import alpinejs from "@astrojs/alpinejs";
 
 import pagefind from "./src/integrations/pagefind";
+import { containerDirectives } from "./src/lib/nixpkgs-markdown";
 
 import firaCodeUnicodeRanges from "@fontsource-variable/fira-code/unicode.json" with { type: "json" };
 
@@ -62,6 +63,7 @@ export default defineConfig({
 
   markdown: {
     processor: satteri({
+      mdastPlugins: [containerDirectives],
       features: {
         gfm: true,
         headingAttributes: true,
