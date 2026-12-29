@@ -3,6 +3,8 @@
  *
  */
 
+import { defineMdastPlugin } from "satteri";
+
 /** Where an `(#id)` reference points, and the text for a link without one. */
 export interface AnchorTarget {
   href: string;
@@ -263,6 +265,26 @@ function nameContainers(lines: string[], fenced: boolean[]): void {
     lines[i] = `${opened[1]}${opened[2]}${cls.slice(1)}${attributes}`;
   });
 }
+
+/**
+ * Renders the containers that `nameContainers` writes as `<div>` elements.
+ * Sätteri drops a directive that no plugin renders, with all its content.
+ * `:::example{#id}` -> `<div class="example" id="id">`.
+ */
+export const containerDirectives = defineMdastPlugin({
+  name: "container-directives",
+  containerDirective(node, ctx) {
+    const { id, class: cls } = node.attributes ?? {};
+    // Astro uses Sätteri 0.10, which has `setProperty` but no `setField`.
+    ctx.setProperty(node, "data", {
+      hName: "div",
+      hProperties: {
+        className: [node.name, ...(cls ? cls.split(/\s+/) : [])],
+        ...(id ? { id } : {}),
+      },
+    });
+  },
+});
 
 /** Rewrites nixpkgs-flavoured markdown (mix of MyST & Custom syntax) into CommonMark
  *
