@@ -28,9 +28,10 @@ let
   # generated with nix run github:rgri/tex2nix -- *.tex *.sty
   nix-dev-latex = [
     (pkgs.callPackage ./nix/tex-env.nix {
-      extraTexPackages = {
-        inherit (pkgs.texlive) latexmk gnu-freefont;
-      };
+      extraTexPackages = ps: with ps; [
+        latexmk
+        gnu-freefont
+      ];
     })
   ];
   nix-dev = pkgs.stdenv.mkDerivation {
