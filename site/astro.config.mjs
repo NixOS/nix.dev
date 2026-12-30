@@ -8,6 +8,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 import alpinejs from "@astrojs/alpinejs";
 
+import vibegarden from "vibegarden/vite";
+
 import pagefind from "./src/integrations/pagefind";
 import { containerDirectives } from "./src/lib/nixpkgs-markdown";
 
@@ -141,6 +143,6 @@ export default defineConfig({
   adapter: netlify(),
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), vibegarden()],
   },
 });

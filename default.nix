@@ -153,6 +153,12 @@ in
       ln -s ${nixpkgs-doc} ${toString ./site}/nixpkgs-doc
       ln -s ${nixos-doc} ${toString ./site}/nixos-doc
       ln -s ${nix-doc} ${toString ./site}/nix-doc
+
+      # Vibegarden opens older versions of the site from clean checkouts,
+      # which do not have the links above
+      export NIXPKGS_DOC_DIR=${nixpkgs-doc}
+      export NIXOS_DOC_DIR=${nixos-doc}
+      export NIX_DOC_DIR=${nix-doc}
     '';
   };
 }
